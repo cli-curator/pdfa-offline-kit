@@ -81,5 +81,9 @@
     "convert": "pdfa convert <in.pdf> <out.pdf> -f 2b"
   },
   "licenses": "见 THIRD-PARTY-NOTICES.md",
-  "entry_script": "install-all.sh"
+  "entry_script": "install-all.sh",
+  "docs": {
+    "platforms": "docs/PLATFORMS.md",
+    "checksums": "SHA256SUMS.txt"
+  }
 }

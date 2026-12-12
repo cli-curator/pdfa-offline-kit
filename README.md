@@ -4,6 +4,8 @@
 
 > **适用平台：x86_64 的普通 Linux 发行版**（Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE，glibc ≥ 2.28，有完整 shell 与 unzip/tar）。
 > **不适用于：安卓 / Termux、Alpine 等 musl 系统、distroless 等精简容器、ARM / arm64、macOS、Windows。** 详见 [平台要求](#平台要求重要)。
+>
+> **AI 平台能不能用**（纯聊天的 AI、纯调试 API 的平台、不支持上传文件的平台、纯办公的 AI——这四类都跑不了，原因不同）见 [`docs/PLATFORMS.md`](docs/PLATFORMS.md)。
 
 不联网、不 `apt`、不 `pip install` 从外网拉包。下载解压，跑一条 `install.sh`，就能做：
 
@@ -44,7 +46,7 @@ sudo sh install-all.sh                 # 装到 /opt/pdfa-kit，命令进 /usr/l
 # 免 root： sh install-all.sh $HOME/.local      → 命令进 $HOME/.local/bin
 ```
 
-脚本先检查平台（Linux / x86_64 / glibc ≥ 2.28，非安卓、非 musl），再依次下载三个包、逐个安装并跑自检，任何一步失败立即停，不留半残环境。三个 zip 已在当前目录时优先用本地的，可离线安装。
+脚本先检查平台（Linux / x86_64 / glibc ≥ 2.28，非安卓、非 musl），再依次下载三个包、**用 `SHA256SUMS.txt` 比对校验和**、逐个安装并跑自检，任何一步失败立即停，不留半残环境。三个 zip 已在当前目录时优先用本地的，可离线安装（自改过的包用 `SKIP_VERIFY=1` 跳过校验）。
 
 **方式二：手动装三个包**
 
@@ -142,6 +144,8 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 **这是给普通 Linux 服务器 / 桌面用的，不是给手机用的。**
 
+分两层看：**操作系统**能不能装（下表），**运行它的 AI 平台**有没有执行能力（见 [`docs/PLATFORMS.md`](docs/PLATFORMS.md)）。两层都过才装得上。
+
 | | 要求 |
 |---|---|
 | **架构** | `x86_64`（amd64）。ARM / arm64 / Apple Silicon 不适用 |
@@ -168,11 +172,14 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ```
 .
-├── install-all.sh                一键装完三个包（含平台检查）
+├── install-all.sh                一键装完三个包（含平台检查与 sha256 校验）
+├── SHA256SUMS.txt                三个包的校验和（sha256sum -c 可直接用）
 ├── README.md
 ├── manifest.json                 机器可读的包清单（含 sha256）
 ├── THIRD-PARTY-NOTICES.md        第三方组件许可
 ├── LICENSE
+├── docs/
+│   └── PLATFORMS.md              支持/不支持的环境（操作系统 + AI 平台能力）
 └── packages/
     ├── 01-python-runtime/        install.sh / test_python_runtime.py / README
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README

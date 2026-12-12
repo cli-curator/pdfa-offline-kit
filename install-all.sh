@@ -7,6 +7,7 @@
 #    ./install-all.sh $HOME/.local          # 装到用户目录（免 root）
 #    BINDIR=$HOME/bin ./install-all.sh      # 单独指定命令目录
 #    TAG=v1.0.1 ./install-all.sh            # 指定其他发行版
+#    SKIP_VERIFY=1 ./install-all.sh         # 跳过 sha256 校验（不推荐）
 #
 #  本地已有 zip 时优先用本地的（把三个 zip 放在当前目录即可离线安装）。
 #
@@ -95,6 +96,23 @@ WORK=$(mktemp -d)
 cleanup() { [ "${KEEP:-0}" = "1" ] || rm -rf "$WORK"; }
 trap cleanup EXIT INT TERM
 
+# ---------- 2.5 校验和清单 ----------
+SUMS=""
+if [ -f "./SHA256SUMS.txt" ]; then
+  SUMS="./SHA256SUMS.txt"
+  ok "使用本地 SHA256SUMS.txt"
+else
+  for ref in "$TAG" main; do
+    u="https://raw.githubusercontent.com/$REPO/$ref/SHA256SUMS.txt"
+    if [ "$DL" = curl ]; then
+      curl -fsSL --connect-timeout 15 -o "$WORK/SHA256SUMS.txt" "$u" 2>/dev/null && { SUMS="$WORK/SHA256SUMS.txt"; break; }
+    else
+      wget -q --timeout=15 -O "$WORK/SHA256SUMS.txt" "$u" 2>/dev/null && { SUMS="$WORK/SHA256SUMS.txt"; break; }
+    fi
+  done
+  if [ -n "$SUMS" ]; then ok "已取到校验清单（$ref）"; else warn "取不到 SHA256SUMS.txt，本次跳过校验和"; fi
+fi
+
 # ---------- 3. 逐个安装 ----------
 get_pkg() {
   pkg="$1"
@@ -113,6 +131,23 @@ get_pkg() {
   fi
 }
 
+verify_pkg() {
+  pkg="$1"
+  [ "${SKIP_VERIFY:-0}" = "1" ] && { warn "SKIP_VERIFY=1，跳过校验和"; return 0; }
+  [ -n "$SUMS" ] || return 0
+  command -v sha256sum >/dev/null 2>&1 || { warn "系统没有 sha256sum，跳过校验"; return 0; }
+  want=$(awk -v f="$pkg.zip" '$2==f {print $1; exit}' "$SUMS")
+  [ -n "$want" ] || { warn "$pkg.zip 不在校验清单里，跳过"; return 0; }
+  got=$(sha256sum "$WORK/$pkg.zip" | awk '{print $1}')
+  if [ "$want" != "$got" ]; then
+    die "校验和不匹配：$pkg.zip
+     期望 $want
+     实际 $got
+     文件可能在下载中损坏或被替换。请重跑本脚本；若这个 zip 是你自己改过的，用 SKIP_VERIFY=1 跳过校验。"
+  fi
+  ok "校验和一致 $(printf '%s' "$want" | cut -c1-12)…"
+}
+
 n=0
 for pkg in $PKGS; do
   n=$((n + 1))
@@ -120,6 +155,7 @@ for pkg in $PKGS; do
 
   get_pkg "$pkg"
   [ -s "$WORK/$pkg.zip" ] || die "$pkg.zip 为空，下载可能被拦截"
+  verify_pkg "$pkg"
 
   rm -rf "$WORK/$pkg"
   unzip -q -o "$WORK/$pkg.zip" -d "$WORK" || die "$pkg.zip 解压失败（文件可能损坏，重下）"
