@@ -1,0 +1,33 @@
+# 02 · PDF 库 —— 直接依赖清单
+# 安装：pip install --no-index --find-links=./wheels -r requirements.txt
+# 说明：只列直接依赖；pymupdf4llm / pymupdf_layout / protobuf / psutil / cffi 等
+#       传递依赖由 pip 从同目录自动解析，共 26 个 wheel。
+
+# ---- 核心 PDF 引擎 ----
+pymupdf==2.2          # 渲染 / 文本抽取 / 页面操作（自带 MuPDF）
+pikepdf==10.18.3      # 底层对象操作（自带 libqpdf）
+pypdf==7.3.1          # 合并 / 拆分 / 旋转 / 元数据
+
+# ---- 文本与字体 ----
+pdfminer.six==20260107  # 文本抽取备选方案
+fonttools==4.69.1       # 字体解析：查是否嵌入、字形、子集
+
+# ---- 图像与 XML ----
+pillow==13.0.0
+lxml==6.2.1
+defusedxml==0.7.1
+
+# ---- 元数据与识别 ----
+rdflib==7.6.0
+filetype==1.2.0
+deprecation==2.1.0
+
+# ---- PyMuPDF 的硬依赖（缺一个 pip 就装不上）----
+numpy==2.5.5
+networkx==3.7
+onnxruntime==1.32.0
+pyyaml==6.0.4
+
+# ---- 基础工具 ----
+packaging==26.4
+pyparsing==3.3.3

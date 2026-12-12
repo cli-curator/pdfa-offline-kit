@@ -1,0 +1,56 @@
+{
+  "schema": "pdfa-offline-kit/1",
+  "version": "1.0.0",
+  "release": "https://github.com/haogepan1-netizen/pdfa-offline-kit/releases/tag/v1.0.0",
+  "platform": {
+    "os": "linux",
+    "arch": "x86_64",
+    "glibc_min": "2.28"
+  },
+  "install_order": ["01-python-runtime", "02-pdf-libs", "03-pdfa-engine"],
+  "packages": [
+    {
+      "order": 1,
+      "name": "01-python-runtime",
+      "file": "01-python-runtime.zip",
+      "bytes": 62064879,
+      "sha256": "dffe1ca2e50ea0a2c4a4411d103be51bba34c63117be2cd0b34e7e7924b024cc",
+      "purpose": "独立 CPython 3.12.16 运行时，不依赖系统 Python",
+      "installs_to": "<prefix>/py312",
+      "commands": ["python3.12", "pip3.12"],
+      "self_test": "test_python_runtime.py",
+      "requires": []
+    },
+    {
+      "order": 2,
+      "name": "02-pdf-libs",
+      "file": "02-pdf-libs.zip",
+      "bytes": 158506541,
+      "sha256": "432100c2ed01300a35337af1f04eb9fee33a384a90b92c6f5cae74f1185a538d",
+      "purpose": "26 个 PDF 相关 Python wheel：渲染、文本抽取、结构改写、字体解析",
+      "installs_to": "<prefix>/py312 site-packages",
+      "commands": [],
+      "self_test": "test_pdf_libs.py",
+      "requires": ["01-python-runtime"]
+    },
+    {
+      "order": 3,
+      "name": "03-pdfa-engine",
+      "file": "03-pdfa-engine.zip",
+      "bytes": 106672753,
+      "sha256": "69788ff42566582f531c6641b87ea45bbe8980f0a46bfff5f243575c9f5de366",
+      "purpose": "veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf 12.4.3 + pdfa 命令（PDF/A 校验与转换）",
+      "installs_to": "<prefix>/{jre21,verapdf,qpdf,pdfa}",
+      "commands": ["verapdf", "qpdf", "pdfa"],
+      "self_test": "test_pdfa_engine.py",
+      "requires": ["01-python-runtime"],
+      "optional_system_deps": ["ghostscript (仅 PDF/A 转换需要)"]
+    }
+  ],
+  "entrypoints": {
+    "check_pdfa": "pdfa check <file|dir|zip>",
+    "inspect": "pdfa info <file.pdf>",
+    "convert": "pdfa convert <in.pdf> <out.pdf> -f 2b"
+  },
+  "licenses": "见 THIRD-PARTY-NOTICES.md"
+}
