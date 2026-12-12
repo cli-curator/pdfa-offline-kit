@@ -2,6 +2,9 @@
 
 **三个离线包，把一台干净的 Linux x86_64 变成能干活的 PDF 工作站。**
 
+> **适用平台：x86_64 的普通 Linux 发行版**（Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE，glibc ≥ 2.28，有完整 shell 与 unzip/tar）。
+> **不适用于：安卓 / Termux、Alpine 等 musl 系统、distroless 等精简容器、ARM / arm64、macOS、Windows。** 详见 [平台要求](#平台要求重要)。
+
 不联网、不 `apt`、不 `pip install` 从外网拉包。下载解压，跑一条 `install.sh`，就能做：
 
 - 判断一份 PDF 是不是 **PDF/A**，不合规时指出违反了 **ISO 19005 的哪几条**
@@ -21,9 +24,9 @@
 
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
-| 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 60 MB | `dffe1ca2…24cc` |
+| 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 60 MB | `fa156bb1…ef442` |
 | 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 152 MB | `432100c2…a538d` |
-| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `69788ff4…5de366` |
+| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `3b1db8b3…42a53` |
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
@@ -33,18 +36,28 @@
 
 ## 快速开始
 
+**方式一：一键装完（推荐）**
+
 ```bash
-# 下载三个包（或从 Releases 页面手动下）
+curl -fsSLO https://raw.githubusercontent.com/haogepan1-netizen/pdfa-offline-kit/main/install-all.sh
+sudo sh install-all.sh                 # 装到 /opt/pdfa-kit，命令进 /usr/local/bin
+# 免 root： sh install-all.sh $HOME/.local      → 命令进 $HOME/.local/bin
+```
+
+脚本先检查平台（Linux / x86_64 / glibc ≥ 2.28，非安卓、非 musl），再依次下载三个包、逐个安装并跑自检，任何一步失败立即停，不留半残环境。三个 zip 已在当前目录时优先用本地的，可离线安装。
+
+**方式二：手动装三个包**
+
+```bash
 for p in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
   curl -LO https://github.com/haogepan1-netizen/pdfa-offline-kit/releases/latest/download/$p.zip
-done
-
-# 依次装（需要 root；不想用 root 见下文）
-for p in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
   unzip -q $p.zip && (cd $p && sudo ./install.sh)
 done
+```
 
-# 试一下
+**试一下**
+
+```bash
 pdfa check 你的文件.pdf
 ```
 
@@ -125,17 +138,37 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ---
 
-## 系统要求
+## 平台要求（重要）
 
-- **Linux x86_64**（其他平台需替换运行时和 wheel，本仓库不提供）
-- glibc ≥ 2.28（Ubuntu 20.04+ / Debian 11+ / RHEL 8+ 都满足）
-- 磁盘：三个包合计约 315MB，装完约占 730MB
-- Ghostscript（仅转换功能需要）
+**这是给普通 Linux 服务器 / 桌面用的，不是给手机用的。**
+
+| | 要求 |
+|---|---|
+| **架构** | `x86_64`（amd64）。ARM / arm64 / Apple Silicon 不适用 |
+| **系统** | 标准 Linux 发行版：Ubuntu 20.04+ / Debian 11+ / RHEL 8+ / CentOS Stream / Fedora / openSUSE |
+| **C 库** | **glibc ≥ 2.28**（Ubuntu 22.04 是 2.35，RHEL 8 是 2.28，都满足） |
+| **基础工具** | `sh`、`unzip`、`tar`、`curl` 或 `wget`（`install-all.sh` 会检查） |
+| **权限** | 装到 `/opt` 需要 root；装用户目录不需要 |
+| **磁盘** | 三个包合计约 315MB，装完约 730MB |
+| **Ghostscript** | 仅 `pdfa convert` 需要（`apt install -y ghostscript`），校验不需要 |
+
+### 明确不支持
+
+| 环境 | 为什么不行 |
+|---|---|
+| **安卓 / Termux** | 安卓用 bionic libc，不是 glibc。包里是 x86_64 + glibc 动态链接的预编译二进制，ABI 不兼容，`GLIBC_x.xx not found` 或直接 `Exec format error`。手机上请只上传 PDF，计算放桌面机 |
+| **Alpine / musl** | musl libc 与 glibc 二进制不兼容，需另建 gcompat 环境或换发行版 |
+| **distroless / scratch / 精简容器** | 没有 shell、没有 `unzip`/`tar`、没有 glibc 工具链，`install.sh` 无法执行 |
+| **WSL1** | 内核兼容层不支持部分 syscall，JRE 会崩；WSL2 可以 |
+| **macOS / Windows** | 二进制是 Linux ELF，且脚本用 `uname`/`/proc` 判断平台 |
+
+`install-all.sh` 启动时会依次检查 **Linux → x86_64 → 非安卓 → 非 musl → glibc ≥ 2.28**，任一项不满足立即报错退出，不会装到一半留下半残环境。单个 `install.sh` 只检查 Linux + x86_64，所以**建议用 `install-all.sh`**。
 
 ## 仓库结构
 
 ```
 .
+├── install-all.sh                一键装完三个包（含平台检查）
 ├── README.md
 ├── manifest.json                 机器可读的包清单（含 sha256）
 ├── THIRD-PARTY-NOTICES.md        第三方组件许可

@@ -30,6 +30,8 @@ say "安装基础打包工具（离线）"
       pip setuptools wheel packaging pyparsing typing_extensions --no-warn-script-location
 
 say "写入命令到 $BINDIR"
+# 先删再写：若目标是符号链接，直接用 > 会穿透链接覆盖链接指向的真实文件
+rm -f "$BINDIR/python3.12" "$BINDIR/pip3.12"
 printf '#!/bin/sh\nexec "%s" "$@"\n' "$PY" > "$BINDIR/python3.12"
 printf '#!/bin/sh\nexec "%s" -m pip "$@"\n' "$PY" > "$BINDIR/pip3.12"
 chmod +x "$BINDIR/python3.12" "$BINDIR/pip3.12"

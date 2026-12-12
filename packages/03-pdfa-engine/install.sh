@@ -53,6 +53,8 @@ fi
 
 # ---- 命令包装 ----
 say "写入命令到 $BINDIR"
+# 先删再写：若目标是符号链接，直接用 > 会穿透链接覆盖链接指向的真实文件
+rm -f "$BINDIR/verapdf" "$BINDIR/qpdf"
 printf '#!/bin/sh\nexport JAVA_HOME="%s"\nexec "%s/verapdf" "$@"\n' \
   "$PREFIX/jre21" "$PREFIX/verapdf" > "$BINDIR/verapdf"
 printf '#!/bin/sh\nexec "%s/qpdf/bin/qpdf" "$@"\n' "$PREFIX" > "$BINDIR/qpdf"
@@ -64,6 +66,7 @@ for c in "$PREFIX/py312/python/bin/python3.12" "$BINDIR/python3.12" "$(command -
   [ -n "$c" ] && [ -x "$c" ] && { PY="$c"; break; }
 done
 if [ -n "$PY" ]; then
+  rm -f "$BINDIR/pdfa"
   printf '#!/bin/sh\nexport VERAPDF_BIN="%s/verapdf"\nexport GS_BIN="/usr/bin/gs"\nexport PDFA_DEF="%s/pdfa/PDFA_def.ps"\nexport ICC_PROFILE="%s"\nexec "%s" "%s/pdfa/pdfa.py" "$@"\n' \
     "$BINDIR" "$PREFIX" "$ICC" "$PY" "$PREFIX" > "$BINDIR/pdfa"
   chmod +x "$BINDIR/pdfa"
