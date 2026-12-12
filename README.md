@@ -1,5 +1,7 @@
 # PDF/A Offline Kit · 三个离线包
 
+**中文** · [English](README.en.md)
+
 > ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，26 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
 >
 > 原创部分一共 **977 行**，逐项列在 [这不是我们写的](#这不是我们写的)。
