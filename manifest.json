@@ -2,6 +2,99 @@
   "schema": "pdfa-offline-kit/1",
   "version": "1.0.1",
   "release": "https://github.com/haogepan1-netizen/pdfa-offline-kit/releases/tag/v1.0.1",
+  "disclaimer": "本仓库不包含自研软件。三个包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 977 行安装脚本、自检脚本与 pdfa.py 胶水层。",
+  "not_our_software": true,
+  "original_code": {
+    "total_lines": 977,
+    "files": [
+      {
+        "path": "install-all.sh",
+        "lines": 205,
+        "role": "一键安装 + 平台闸门 + sha256 校验"
+      },
+      {
+        "path": "packages/03-pdfa-engine/scripts/pdfa.py",
+        "lines": 200,
+        "role": "pdfa check/info/convert 胶水层"
+      },
+      {
+        "path": "packages/03-pdfa-engine/test_pdfa_engine.py",
+        "lines": 153,
+        "role": "03 包自检"
+      },
+      {
+        "path": "packages/02-pdf-libs/test_pdf_libs.py",
+        "lines": 151,
+        "role": "02 包自检"
+      },
+      {
+        "path": "packages/01-python-runtime/test_python_runtime.py",
+        "lines": 97,
+        "role": "01 包自检"
+      },
+      {
+        "path": "packages/03-pdfa-engine/install.sh",
+        "lines": 90,
+        "role": "装 veraPDF/JRE/qpdf"
+      },
+      {
+        "path": "packages/01-python-runtime/install.sh",
+        "lines": 44,
+        "role": "装 CPython"
+      },
+      {
+        "path": "packages/02-pdf-libs/install.sh",
+        "lines": 37,
+        "role": "装 wheel"
+      }
+    ],
+    "borrowed_files": [
+      {
+        "path": "packages/03-pdfa-engine/scripts/PDFA_def.ps",
+        "origin": "Ghostscript 发行版样例文件",
+        "change": "仅把 ICCProfile 路径改成绝对路径，其余未动"
+      }
+    ]
+  },
+  "provenance": [
+    {
+      "component": "CPython",
+      "version": "3.12.16",
+      "file": "cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz",
+      "sha256": "d9f2542139c783f5a26c42fec82b6a3cb0b1a3bef3b3863e3db9e7d67b650122",
+      "verified_against": "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/SHA256SUMS",
+      "result": "match"
+    },
+    {
+      "component": "26 个 Python wheel",
+      "version": "见 requirements.txt",
+      "verified_against": "PyPI 官方 digest（逐个比对）",
+      "result": "26/26 match"
+    },
+    {
+      "component": "qpdf",
+      "version": "12.4.3",
+      "file": "qpdf-12.4.3-bin-linux-x86_64.zip",
+      "sha256": "03de273657212297dd27d1c7d827e30b181a96dac7f0ce8466f20b38455c1781",
+      "verified_against": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip",
+      "result": "match"
+    },
+    {
+      "component": "veraPDF",
+      "version": "1.30.4",
+      "file": "verapdf-installer.zip",
+      "sha256": "04415ef3f149526a3048b9889723e81320ddf013bd891bcc7f0f297f3eadcc23",
+      "verified_against": "https://software.verapdf.org/rel/verapdf-installer.zip",
+      "result": "match"
+    },
+    {
+      "component": "JRE",
+      "version": "21.0.13.1 (Temurin)",
+      "file": "runtimes/jre-21-vera/",
+      "verified_against": "无上游对照——由我们用 jlink 从 Temurin JDK 21 裁剪",
+      "result": "derived"
+    }
+  ],
   "platform": {
     "os": "linux",
     "arch": "x86_64",

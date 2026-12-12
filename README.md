@@ -1,5 +1,9 @@
 # PDF/A Offline Kit · 三个离线包
 
+> ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，26 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
+>
+> 原创部分一共 **977 行**，逐项列在 [这不是我们写的](#这不是我们写的)。
+
 **三个离线包，把一台干净的 Linux x86_64 变成能干活的 PDF 工作站。**
 
 > **适用平台：x86_64 的普通 Linux 发行版**（Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE，glibc ≥ 2.28，有完整 shell 与 unzip/tar）。
@@ -188,6 +192,56 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 仓库里只有脚本和说明，**二进制都在 [Releases](../../releases)**。想改脚本、想自己打包，改完跑一遍 `packages/*/test_*.py` 就能验证。
 
+## 这不是我们写的
+
+**三个包里没有一样自研软件。** 全部是上游项目的原样文件，我们只加了一层安装脚本和命令包装。
+
+### 上游文件核对（逐个比对过官方值）
+
+| 组件 | 版本 | 文件 | 核对方式 | 结果 |
+|---|---|---|---|---|
+| **CPython** | 3.12.16 | `cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz` | 对照 python-build-standalone `20261210/SHA256SUMS` | ✅ 一致 |
+| **26 个 wheel** | 见 `requirements.txt` | `*.whl` | 逐个对照 PyPI 官方 digest | ✅ 26/26 一致 |
+| **qpdf** | 12.4.3 | `qpdf-12.4.3-bin-linux-x86_64.zip` | 对照 GitHub `qpdf/qpdf` v12.4.3 同名资产 | ✅ 一致 |
+| **veraPDF** | 1.30.4 | `verapdf-installer.zip` | 对照 `software.verapdf.org/rel/verapdf-installer.zip` | ✅ 一致 |
+| **JRE** | 21.0.13.1 | `jre-21-vera/` | 我们用 `jlink` 从 Temurin JDK 21 裁剪 | ⚠️ **派生物，非上游原件** |
+
+最后一行要特别说明：**这个 JRE 是我们自己裁的**。上游 Temurin JDK 347MB，用 `jlink` 去掉编译器、调试器、文档、源码，剩 60MB。所以它既不是"上游原样"，也不是"我们写的软件"——是**用上游工具处理上游产物**得到的派生文件。
+
+### 我们写的部分（977 行，就这些）
+
+| 文件 | 行数 | 干什么 |
+|---|---|---|
+| `install-all.sh` | 205 | 一键装三个包，含平台闸门与 sha256 校验 |
+| `packages/03-pdfa-engine/scripts/pdfa.py` | 200 | `pdfa check / info / convert` 三个命令的胶水层 |
+| `packages/03-pdfa-engine/test_pdfa_engine.py` | 153 | 03 包自检（6 项） |
+| `packages/02-pdf-libs/test_pdf_libs.py` | 151 | 02 包自检（12 项） |
+| `packages/01-python-runtime/test_python_runtime.py` | 97 | 01 包自检（9 项） |
+| `packages/03-pdfa-engine/install.sh` | 90 | 装 veraPDF/JRE/qpdf |
+| `packages/01-python-runtime/install.sh` | 44 | 装 CPython |
+| `packages/02-pdf-libs/install.sh` | 37 | 装 wheel |
+
+另外 `scripts/PDFA_def.ps` **是 Ghostscript 发行版自带的样例文件**，我们只改了一行——把 ICC 配置的路径换成绝对路径。这不算我们的作品。
+
+### 所以这个仓库的价值在哪
+
+不在代码，在**这三件事**：
+
+1. **省掉收集**：veraPDF 的安装器是交互式的、qpdf 的构建要挑平台、26 个 wheel 有依赖闭包、CPython 要独立构建——凑齐这一套要半天
+2. **核对来源**：上面那张表，每个文件都能自己复核。网上随便下的整合包给不了这个
+3. **跑通闭环**：`FAIL` → 转换 → `PASS` 这条链路，我拿真实文件验过，不是"装上就算完"
+
+一句话：**别人的引擎，加一层能用的外壳。** 外壳也是劳动，但不是发明。
+
+---
+
 ## 许可
 
-本仓库的脚本用 MIT。打包的第三方组件各有各的许可（veraPDF 是 GPLv3/MPLv2，JRE 是 GPLv2+CE，PyMuPDF 是 AGPL-3.0，qpdf 是 Apache-2.0），**商用分发前请阅读 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)**。
+**MIT 只覆盖我们写的那 977 行脚本和文档。** 三个包里打包的第三方组件各有各的许可，**商用分发前必须逐项确认**，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+
+最容易踩的两条：
+
+- **PyMuPDF 是 AGPL-3.0**——如果你把 02 包装进对外提供的服务里，AGPL 会要求你开源整个服务。自用无所谓。
+- **veraPDF 是 GPLv3 / MPLv2 双许可**——可以选 MPLv2 避开 GPL 的传染性。
+
+要找"作者"，去上游；这里只有整理者。

@@ -1,5 +1,23 @@
 # 第三方组件许可声明
 
+> ## 先说清楚：本仓库不包含自研软件
+>
+> 三个离线包里的**全部二进制和库**都是上游项目的原样文件。我们写的只有 977 行安装脚本、自检脚本和 `pdfa.py` 胶水层。
+>
+> 每个上游文件的 SHA256 都与官方发布核对过：
+
+| 组件 | 版本 | 核对方式 | 结果 |
+|---|---|---|---|
+| CPython | 3.12.16 | python-build-standalone `20261210/SHA256SUMS` | ✅ 一致 |
+| 26 个 wheel | 见 `requirements.txt` | PyPI 官方 digest 逐个比对 | ✅ 26/26 一致 |
+| qpdf | 12.4.3 | GitHub `qpdf/qpdf` v12.4.3 同名资产 | ✅ 一致 |
+| veraPDF | 1.30.4 | `software.verapdf.org/rel/verapdf-installer.zip` | ✅ 一致 |
+| **JRE** | 21.0.13.1 | **我们用 `jlink` 从 Temurin JDK 21 裁剪** | ⚠️ 派生物 |
+
+**JRE 那一行要注意**：它不是上游原样文件，也不是我们的软件，是"用上游工具处理上游产物"得到的派生文件。上游 Temurin JDK 是 347 MB，`jlink` 裁掉编译器、调试器、文档、源码后剩 60 MB。GPLv2+CE 的约束随派生关系一起继承，分发时同样需要提供对应源码（Temurin 官方源即可）。
+
+---
+
 本仓库（`packages/` 下的脚本、`pdfa.py`）使用 **MIT** 许可。
 但三个离线包里打包的第三方组件各有各的许可，**分发或商用前请逐项确认**。
 
@@ -54,3 +72,27 @@
 **Ghostscript 是 AGPL-3.0。** 只做校验不需要它；一旦用了 `pdfa convert`，就要考虑 AGPL 的约束。
 
 以上仅为许可信息汇总，不构成法律意见。正式分发前请咨询法务或逐项阅读上游许可原文。
+
+---
+
+## 怎么自己复核
+
+```bash
+# CPython
+curl -fsSL https://github.com/astral-sh/python-build-standalone/releases/download/20261210/SHA256SUMS \
+  | grep '3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz'
+
+# qpdf
+curl -fsSL -o /tmp/q.zip https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip
+sha256sum /tmp/q.zip
+
+# veraPDF
+curl -fsSL -o /tmp/v.zip https://software.verapdf.org/rel/verapdf-installer.zip
+sha256sum /tmp/v.zip
+
+# 26 个 wheel：对照 PyPI 每个包的 JSON 里的 digests.sha256
+curl -fsSL https://pypi.org/pypi/pikepdf/json | python3 -c \
+  "import sys,json;[print(i['filename'],i['digests']['sha256']) for i in json.load(sys.stdin)['urls']]"
+```
+
+四条都能对上，说明你手上的文件和官方发布的是同一份。
