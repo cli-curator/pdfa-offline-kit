@@ -2,6 +2,8 @@
 
 **English** · [中文](README.md)
 
+![pdfa check → FAIL, convert → re-check PASS (real output)](docs/demo.png)
+
 > ⚠️ **None of the engines here are ours.** veraPDF belongs to the veraPDF Consortium, qpdf to Jay Berkenbilt, CPython to the Python Software Foundation, and the 26 Python wheels to their respective authors. What we did is **collect, verify provenance, package, and write a thin usable shell**.
 >
 > The original code is **977 lines**, itemised in [What we actually wrote](#what-we-actually-wrote).
