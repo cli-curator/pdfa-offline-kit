@@ -206,6 +206,47 @@ def convert_missing_gs():
     return msg.splitlines()[0]
 
 
+def info_fonts_dedupe_regression():
+    """字体去重回归：多字体文件必须全部列出。
+    根源回顾：曾用 id(obj.objgen) 做去重键——objgen 每次返回新 tuple，取完 id
+    就被释放，下一个 tuple 复用同一地址，导致除第一个外全部被当成重复跳过；
+    且直接对象的 objgen 恒为 (0,0)，也不可当唯一键。现在间接对象用 objgen
+    本身做键，直接对象按出现顺序。"""
+    try:
+        import pikepdf
+    except ImportError:
+        return None
+    from pikepdf import Dictionary, Array, Name, String
+    m = _load_pdfa_mod()
+    pdf = pikepdf.new()
+    pdf.add_blank_page()
+    fonts = {}
+    for nm in ("Helvetica", "Times-Roman"):     # 未嵌入 Type1 ×2
+        fonts[nm] = Dictionary(Type=Name.Font, Subtype=Name.Type1, BaseFont=Name("/" + nm))
+    for nm in ("SimSun", "MS-Mincho"):          # 已嵌入 Type0 ×2（间接对象）
+        fd = Dictionary(Type=Name.FontDescriptor, FontName=Name("/" + nm), Flags=4,
+                        FontBBox=Array([0, 0, 1000, 1000]), ItalicAngle=0, Ascent=800,
+                        Descent=-200, CapHeight=700, StemV=80,
+                        FontFile2=pdf.make_stream(b"\x00\x01fake-" + nm.encode()))
+        cid = pdf.make_indirect(Dictionary(Type=Name.Font, Subtype=Name.CIDFontType2,
+                                           BaseFont=Name("/" + nm), FontDescriptor=fd,
+                                           CIDSystemInfo=Dictionary(Registry=String("Adobe"),
+                                                                    Ordering=String("Identity"), Supplement=0),
+                                           DW=1000))
+        fonts[nm] = Dictionary(Type=Name.Font, Subtype=Name.Type0, BaseFont=Name("/" + nm),
+                               Encoding=Name("/Identity-H"), DescendantFonts=Array([cid]))
+    fonts["t3"] = Dictionary(Type=Name.Font, Subtype=Name.Type3)  # 无名 Type3
+    pdf.pages[0].Resources = Dictionary(Font=Dictionary(
+        F1=fonts["Helvetica"], F2=fonts["Times-Roman"], F3=fonts["SimSun"],
+        F4=fonts["MS-Mincho"], F5=fonts["t3"]))
+    t = os.path.join(TMP, "t-multifont.pdf")
+    pdf.save(t)
+    d = m.info(t)
+    assert len(d.get("fonts", [])) == 5, f"应列出 5 个字体，实际 {d.get('fonts')}"
+    assert d.get("fonts_not_embedded") == ["Helvetica", "Times-Roman"], d
+    return f"5 个字体全列出；未嵌入 = ['Helvetica', 'Times-Roman']"
+
+
 check("veraPDF", verapdf_version)
 check("qpdf", qpdf_version)
 check("Java 运行时", jre_ok)
@@ -215,6 +256,7 @@ gs_present()
 check("转换并复验（应 PASS）", convert_and_pass)
 check("解析层回归（PDF/A-4 / UA 等级）", parse_layer_regression)
 check("info 字体嵌入回归（Type0/元素式XMP）", info_fonts_regression)
+check("info 字体去重回退（多字体全列出）", info_fonts_dedupe_regression)
 check("缺 Ghostscript 时的报错", convert_missing_gs)
 
 failed = [r for r in results if not r[0]]

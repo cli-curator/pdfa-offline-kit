@@ -161,7 +161,12 @@ def iter_font_dicts(pdf):
     def maybe(obj):
         try:
             if isinstance(obj, pikepdf.Dictionary) and str(obj.get("/Type", "")) == "/Font":
-                k = obj.unparse() if False else id(obj.objgen if hasattr(obj, "objgen") else obj)
+                try:
+                    # 间接对象用 (objnum, gen) 做键——可哈希且唯一。
+                    # 直接对象全部报 (0,0)（"无对象"标记），不能当键，退化用出现顺序。
+                    k = obj.objgen if obj.is_indirect else ("direct", len(seen))
+                except Exception:
+                    k = ("direct", len(seen))
                 if k not in yield_ids:
                     yield_ids.add(k)
                     seen.append(obj)
