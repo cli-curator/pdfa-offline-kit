@@ -45,7 +45,7 @@
 **方式一：一键装完（推荐）**
 
 ```bash
-curl -fsSLO https://raw.githubusercontent.com/haogepan1-netizen/pdfa-offline-kit/main/install-all.sh
+curl -fsSLO https://raw.githubusercontent.com/cli-curator/pdfa-offline-kit/main/install-all.sh
 sudo sh install-all.sh                 # 装到 /opt/pdfa-kit，命令进 /usr/local/bin
 # 免 root： sh install-all.sh $HOME/.local      → 命令进 $HOME/.local/bin
 ```
@@ -56,7 +56,7 @@ sudo sh install-all.sh                 # 装到 /opt/pdfa-kit，命令进 /usr/l
 
 ```bash
 for p in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
-  curl -LO https://github.com/haogepan1-netizen/pdfa-offline-kit/releases/latest/download/$p.zip
+  curl -LO https://github.com/cli-curator/pdfa-offline-kit/releases/latest/download/$p.zip
   unzip -q $p.zip && (cd $p && sudo ./install.sh)
 done
 ```

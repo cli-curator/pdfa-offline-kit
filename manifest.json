@@ -1,7 +1,7 @@
 {
   "schema": "pdfa-offline-kit/1",
   "version": "1.0.1",
-  "release": "https://github.com/haogepan1-netizen/pdfa-offline-kit/releases/tag/v1.0.1",
+  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.1",
   "disclaimer": "本仓库不包含自研软件。三个包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 977 行安装脚本、自检脚本与 pdfa.py 胶水层。",
   "not_our_software": true,
   "original_code": {

@@ -17,7 +17,7 @@
 # ============================================================
 set -eu
 
-REPO="haogepan1-netizen/pdfa-offline-kit"
+REPO="cli-curator/pdfa-offline-kit"
 TAG="${TAG:-v1.0.1}"
 DEST="${1:-/opt/pdfa-kit}"
 # 命令目录：显式给了 BINDIR 就用；装到默认前缀时进 /usr/local/bin；否则进 <前缀>/bin
