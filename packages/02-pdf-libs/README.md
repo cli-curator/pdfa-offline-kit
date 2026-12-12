@@ -62,6 +62,6 @@ sudo ./install.sh              # 装到 01 的 Python 里
 
 ## 注意
 
-- 仅 **Linux x86_64**，且必须配 **Python 3.12**（wheel 是 cp312 标签）。
+- 仅 **Linux x86_64 的普通发行版**（glibc ≥ 2.28），且必须配 **Python 3.12**（wheel 是 cp312 标签）。**安卓 / Termux、Alpine(musl)、distroless、ARM 都不行**。
 - `pymupdf 2.2` 是 **AGPL-3.0** 许可，商用前请确认合规。详见仓库根目录 `THIRD-PARTY-NOTICES.md`。
 - 这个包只管"能读写 PDF"。**判断是否合规 PDF/A、把文件转成归档格式**在 03。

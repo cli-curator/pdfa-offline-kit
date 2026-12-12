@@ -53,6 +53,6 @@ BINDIR=$HOME/bin ./install.sh $HOME/.local
 
 ## 注意
 
-- 仅 **Linux x86_64**。其他平台需要换对应的 CPython 构建，wheels 也不通用。
+- 仅 **Linux x86_64 的普通发行版**（glibc ≥ 2.28）。**安卓 / Termux、Alpine(musl)、distroless 精简容器、ARM 都不行**——这是预编译二进制，ABI 不兼容，不是缺依赖。
 - 装到 `/opt` 需要 root；不想用 root 就用 `$HOME/.local` 那种方式，但记得把 `$HOME/bin` 加进 `PATH`。
 - 这个包**不装 Ghostscript**。PDF/A 转换需要系统的 `gs`，由 03 检测并提示。

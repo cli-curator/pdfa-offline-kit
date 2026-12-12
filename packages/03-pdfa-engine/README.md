@@ -72,6 +72,15 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 2. **Ghostscript 必须带 `--permit-file-read=<ICC 绝对路径>`。** 少了它，gs 会静默降级成普通 PDF，日志只留一句 `PDF/A processing aborted`，极易当成成功。`pdfa.py` 里已写死。
 3. **转换不是无损。** gs 会重排字体、压平透明度。批量转换务必输出到新目录，别覆盖原件。
 
+## 平台要求
+
+仅 **Linux x86_64 的普通发行版**（glibc ≥ 2.28）。包内是 x86_64 + glibc 动态链接的 veraPDF 与 JRE：
+
+- **安卓 / Termux 不行**：bionic libc，JRE 起不来
+- **Alpine / musl 不行**：libc 不兼容
+- **distroless / scratch 精简容器不行**：没有 shell、没有 glibc 工具链
+- **ARM / arm64 不行**：架构不匹配
+
 ## 系统依赖
 
 **Ghostscript 不打包**（AGPL，且各发行版都有自己的构建）。校验不需要它，**转换需要**：
