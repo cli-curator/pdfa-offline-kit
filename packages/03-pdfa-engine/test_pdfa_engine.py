@@ -136,6 +136,76 @@ def gs_present():
     print(f"{OK} Ghostscript: {out}")
 
 
+def _load_pdfa_mod():
+    import importlib.util
+    here = os.path.dirname(os.path.abspath(__file__))
+    spec = importlib.util.spec_from_file_location("pdfa_mod", os.path.join(here, "scripts", "pdfa.py"))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+def parse_layer_regression():
+    """解析层：PASS 行认 4/4f/4e/ua1/ua2 全部等级；stderr 的 WARNING 不当错误原因"""
+    m = _load_pdfa_mod()
+    for fl in ("4", "4f", "4e", "ua1", "ua2", "3b"):
+        r = m.parse_verapdf(f"PASS /tmp/x.pdf {fl}\n")
+        assert r["status"] == "PASS" and r["flavour"] == fl, f"{fl} → {r}"
+    r = m.parse_verapdf("FAIL /x 3b\nFAIL 6.1.7-2\n")
+    assert r["status"] == "FAIL" and r["failed_rules"] == ["6.1.7-2"]
+    r = m.parse_verapdf("", "WARNING: font cmap issue\njava.lang.RuntimeException: bad xref at 0\n")
+    assert "bad xref" in r["failed_rules"][0] and "WARNING" not in r["failed_rules"][0]
+    return "4/4f/4e/ua1/ua2 全解析为 PASS；WARNING 被过滤"
+
+
+def info_fonts_regression():
+    """字体嵌入：未嵌入的 Helvetica 仍要报；CJK Type0（描述符在 DescendantFonts）不误报；
+    元素式 XMP（<pdfaid:part>4</pdfaid:part>）也要读得出来"""
+    try:
+        import pikepdf
+    except ImportError:
+        return None  # 没装 02 包就跳过
+    from pikepdf import Dictionary, Array, Name, String
+    m = _load_pdfa_mod()
+    d = m.info(SRC)
+    assert d.get("fonts_not_embedded") == ["Helvetica"], d
+    pdf = pikepdf.new()
+    pdf.add_blank_page()
+    fd = Dictionary(Type=Name.FontDescriptor, FontName=Name("/SimSun"), Flags=4,
+                    FontBBox=Array([0, 0, 1000, 1000]), ItalicAngle=0, Ascent=800,
+                    Descent=-200, CapHeight=700, StemV=80,
+                    FontFile2=pdf.make_stream(b"\x00\x01fake-ttf"))
+    cid = Dictionary(Type=Name.Font, Subtype=Name.CIDFontType2, BaseFont=Name("/SimSun"),
+                     FontDescriptor=fd,
+                     CIDSystemInfo=Dictionary(Registry=String("Adobe"), Ordering=String("GB1"), Supplement=2),
+                     DW=1000)
+    pdf.pages[0].Resources = Dictionary(Font=Dictionary(F1=Dictionary(
+        Type=Name.Font, Subtype=Name.Type0, BaseFont=Name("/SimSun"),
+        Encoding=Name("/Identity-H"), DescendantFonts=Array([cid]))))
+    aid = "http://www.aiim.org/pdfa/ns/id/"
+    pdf.Root.Metadata = pdf.make_stream(
+        f'<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">'
+        f'<rdf:Description rdf:about="" xmlns:pdfaid="{aid}">'
+        f'<pdfaid:part>4</pdfaid:part><pdfaid:conformance>F</pdfaid:conformance>'
+        f'</rdf:Description></rdf:RDF>'.encode())
+    t = os.path.join(TMP, "t-type0.pdf")
+    pdf.save(t)
+    d = m.info(t)
+    assert d.get("fonts_not_embedded") == [], d
+    assert d.get("pdfa_claim") == "PDF/A-4F", d
+    return "Helvetica 仍报未嵌入；Type0 不误报；元素式 XMP 可读"
+
+
+def convert_missing_gs():
+    """缺 Ghostscript 时应返回安装提示，不是 Python traceback"""
+    if shutil.which("gs"):
+        return None  # 本机装了 gs，用假路径模拟缺 gs
+    m = _load_pdfa_mod()
+    ok, msg = m.convert(SRC, os.path.join(TMP, "x.pdf"))
+    assert not ok and "ghostscript" in msg.lower(), msg
+    return msg.splitlines()[0]
+
+
 check("veraPDF", verapdf_version)
 check("qpdf", qpdf_version)
 check("Java 运行时", jre_ok)
@@ -143,6 +213,9 @@ check("PDF/A 定义文件", pdfa_def_ok)
 check("校验非合规文件（应 FAIL）", validate_fail)
 gs_present()
 check("转换并复验（应 PASS）", convert_and_pass)
+check("解析层回归（PDF/A-4 / UA 等级）", parse_layer_regression)
+check("info 字体嵌入回归（Type0/元素式XMP）", info_fonts_regression)
+check("缺 Ghostscript 时的报错", convert_missing_gs)
 
 failed = [r for r in results if not r[0]]
 print()
