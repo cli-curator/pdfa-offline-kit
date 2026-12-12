@@ -2,16 +2,18 @@
 
 **中文** · [English](README.en.md)
 
-> ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，26 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
->
-> 原创部分一共 **977 行**，逐项列在 [这不是我们写的](#这不是我们写的)。
+**三个离线包，把一台干净的 Linux x86_64 变成能干活的 PDF 工作站。** 不联网、不 `apt`、不 `pip install`，下载解压、一条 `install.sh` 装完，`pdfa check` 一条命令给结论：
 
-**三个离线包，把一台干净的 Linux x86_64 变成能干活的 PDF 工作站。**
+![pdfa check 判 FAIL → 转 PDF/A-2b → 复验 PASS（真实输出）](docs/demo.png)
 
 > **适用平台：x86_64 的普通 Linux 发行版**（Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE，glibc ≥ 2.28，有完整 shell 与 unzip/tar）。
 > **不适用于：安卓 / Termux、Alpine 等 musl 系统、distroless 等精简容器、ARM / arm64、macOS、Windows。** 详见 [平台要求](#平台要求重要)。
 >
 > **AI 平台能不能用**（纯聊天的 AI、纯调试 API 的平台、不支持上传文件的平台、纯办公的 AI——这四类都跑不了，原因不同）见 [`docs/PLATFORMS.md`](docs/PLATFORMS.md)。
+
+> ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，26 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
+>
+> 原创部分一共 **977 行**，逐项列在 [这不是我们写的](#这不是我们写的)。
 
 不联网、不 `apt`、不 `pip install` 从外网拉包。下载解压，跑一条 `install.sh`，就能做：
 
