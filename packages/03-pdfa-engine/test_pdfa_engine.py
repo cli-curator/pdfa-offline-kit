@@ -247,6 +247,48 @@ def info_fonts_dedupe_regression():
     return f"5 个字体全列出；未嵌入 = ['Helvetica', 'Times-Roman']"
 
 
+def oom_regression():
+    """大文件 OOM 回归：原因不被 WARNING 前缀吞掉、堆注入三态、OOM 自动重试"""
+    m = _load_pdfa_mod()
+    err = "\n".join(["WARNING: Invalid glyph code: -%d" % i for i in range(50)]
+                    + ["Dec 13, 2026 6:33:40 AM org.verapdf.processor.ProcessorImpl process",
+                       "WARNING: OutOfMemory caught when validating item"])
+    r = m.parse_verapdf("ERROR /tmp/big.pdf PDF/A Validation\n", err)
+    assert "OutOfMemory" in r["failed_rules"][0], r
+    for pop in ("JAVA_TOOL_OPTIONS", "VERAPDF_XMX"):
+        os.environ.pop(pop, None)
+    env, uh = m._verapdf_env()
+    assert env["JAVA_TOOL_OPTIONS"] == "-Xmx2g" and not uh
+    os.environ["VERAPDF_XMX"] = "6g"
+    env, uh = m._verapdf_env()
+    assert env["JAVA_TOOL_OPTIONS"] == "-Xmx6g" and uh
+    os.environ.pop("VERAPDF_XMX")
+    # 端到端：伪造一个"第一次 OOM、第二次 PASS"的 verapdf，验证自动重试
+    d = tempfile.mkdtemp(prefix="vpfake_")
+    fake = os.path.join(d, "verapdf")
+    flag = os.path.join(d, ".done")
+    open(fake, "w").write(
+        "#!/bin/sh\n"
+        f"if [ -f {flag} ]; then\n"
+        "  echo \"PASS $1 3b\"\n  exit 0\n"
+        "else\n"
+        f"  touch {flag}\n"
+        "  echo \"ERROR $1 PDF/A Validation\"\n"
+        "  echo \"WARNING: OutOfMemory caught when validating item\" >&2\n"
+        "  exit 3\n"
+        "fi\n")
+    os.chmod(fake, 0o755)
+    old_bin = m.VERAPDF          # VERAPDF 在模块加载时已读取，直接替换模块常量
+    m.VERAPDF = fake
+    try:
+        r = m.check_one(SRC)
+        assert r["status"] == "PASS" and r.get("note", "").startswith("首次校验堆内存不足"), r
+    finally:
+        m.VERAPDF = old_bin
+        shutil.rmtree(d, ignore_errors=True)
+    return "OOM 原因不被吞；堆默认 2g/VERAPDF_XMX 可覆盖；自动翻倍重试成功"
+
+
 check("veraPDF", verapdf_version)
 check("qpdf", qpdf_version)
 check("Java 运行时", jre_ok)
@@ -257,6 +299,7 @@ check("转换并复验（应 PASS）", convert_and_pass)
 check("解析层回归（PDF/A-4 / UA 等级）", parse_layer_regression)
 check("info 字体嵌入回归（Type0/元素式XMP）", info_fonts_regression)
 check("info 字体去重回退（多字体全列出）", info_fonts_dedupe_regression)
+check("大文件 OOM 回归（原因可见/堆注入/自动重试）", oom_regression)
 check("缺 Ghostscript 时的报错", convert_missing_gs)
 
 failed = [r for r in results if not r[0]]

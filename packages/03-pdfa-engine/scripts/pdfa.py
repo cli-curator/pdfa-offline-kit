@@ -38,10 +38,10 @@ RULE_RE = re.compile(r"^FAIL\s+([\w.\-]+)$", re.I)
 FF_KEYS = ("/FontFile", "/FontFile2", "/FontFile3")
 
 
-def run(cmd, timeout=300):
+def run(cmd, timeout=300, env=None):
     """子进程统一入口：缺可执行、超时都返回友好消息，不抛 traceback"""
     try:
-        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+        p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, env=env)
     except FileNotFoundError:
         return 127, "", f"找不到可执行文件: {cmd[0]}"
     except subprocess.TimeoutExpired:
@@ -49,12 +49,29 @@ def run(cmd, timeout=300):
     return p.returncode, p.stdout, p.stderr
 
 
+# veraPDF 是 Java 程序，默认堆太小，大文件会中途 OutOfMemory。
+# 默认给 -Xmx2g；VERAPDF_XMX=4g 可覆盖（优先级最高）；
+# 用户自己设了 JAVA_TOOL_OPTIONS 时不碰，避免双重点击。
+def _verapdf_env():
+    env = dict(os.environ)
+    xmx = os.environ.get("VERAPDF_XMX")
+    if xmx:
+        env["JAVA_TOOL_OPTIONS"] = f"-Xmx{xmx}"
+        return env, True
+    if "JAVA_TOOL_OPTIONS" in env:
+        return env, True
+    env["JAVA_TOOL_OPTIONS"] = "-Xmx2g"
+    return env, False
+
+
 def parse_verapdf(out, err=""):
     """解析 veraPDF --format text 的输出。
 
     返回 {status, flavour, failed_rules, rule_count}。
-    判定行认 4/4f/4e/ua1/ua2 等全部等级；整段无判定行视为 ERROR，
-    原因取 stderr 最后一条非 WARNING 行——字体/CMap 的 WARNING 不当错误原因。
+    判定行认 4/4f/4e/ua1/ua2 等全部等级；整段无判定行视为 ERROR，原因按
+    以下顺序取：stdout 的 ERROR 行 → stderr 尾部非 WARNING 行 → stderr 尾部
+    含 OutOfMemory/Exception/Error 的行（WARNING 前缀不吞掉真正的错误）；
+    纯时间戳日志行不当原因。
     """
     status, fl, rules = None, "", []
     for line in (l for l in out.splitlines() if l.strip()):
@@ -66,10 +83,19 @@ def parse_verapdf(out, err=""):
         if m2:
             rules.append(m2.group(1))
     if status is None:
+        KEY = ("OUTOFMEMORY", "EXCEPTION", "ERROR")
+        DATELOG = re.compile(r"^[A-Z][a-z]{2} \d{1,2}, \d{4} ")
+        # stdout 的 ERROR 行（如 "ERROR <file> PDF/A Validation"）只说明崩了，
+        # 真正原因在 stderr：取尾部非 WARNING 行，或含关键词的行（OOM 带 WARNING 前缀也不能漏）
         err_lines = [l.strip() for l in err.splitlines() if l.strip()]
-        reason = next((l for l in reversed(err_lines) if "WARNING" not in l.upper()), None)
+        cause = next((l for l in reversed(err_lines)
+                      if (not l.upper().startswith("WARNING") or any(k in l.upper() for k in KEY))
+                      and not (DATELOG.match(l) and not any(k in l.upper() for k in KEY))), None)
+        err_line = next((l.strip() for l in out.splitlines()
+                         if l.strip().upper().startswith("ERROR")), None)
+        reason = " — ".join(x for x in (err_line, cause) if x) or "veraPDF 执行失败（无判定行输出）"
         return {"status": "ERROR", "flavour": "",
-                "failed_rules": [reason or "veraPDF 执行失败（无判定行输出）"],
+                "failed_rules": [reason],
                 "rule_count": 1}
     return {"status": status, "flavour": fl, "failed_rules": rules, "rule_count": len(rules)}
 
@@ -81,9 +107,26 @@ def check_one(path, flavour=None, detail=True):
     if flavour:
         cmd += ["-f", flavour]
     cmd.append(path)
-    code, out, err = run(cmd)
+    env, user_heap = _verapdf_env()
+    code, out, err = run(cmd, env=env)
     r = parse_verapdf(out, err)
     r["file"] = path
+    r["exit_code"] = code
+    # 堆不足自动重试一次：默认堆 2g 不够时翻倍到 4g；用户自己定了堆就不插手，只给提示
+    reason = r["failed_rules"][0] if r["failed_rules"] else ""
+    if "OutOfMemory" in reason:
+        if not user_heap:
+            env2 = dict(env)
+            env2["JAVA_TOOL_OPTIONS"] = "-Xmx4g"
+            code2, out2, err2 = run(cmd, env=env2)
+            r2 = parse_verapdf(out2, err2)
+            if "OutOfMemory" not in str(r2["failed_rules"]):
+                r = r2
+                r["file"] = path
+                r["exit_code"] = code2
+                r["note"] = "首次校验堆内存不足，已自动以 -Xmx4g 重试"
+        else:
+            r["note"] = f"堆内存不足；当前堆来自你的设置，可用 VERAPDF_XMX 加大后重试（如 VERAPDF_XMX=4g）"
     if r["status"] == "ERROR" and "找不到可执行文件" in r["failed_rules"][0]:
         r["failed_rules"][0] += "——请确认 03 包已安装（verapdf 命令可用），或设 VERAPDF_BIN"
     return r
@@ -303,7 +346,12 @@ def main():
                 print(f"        失败规则 {r['rule_count']} 条: {', '.join(r['failed_rules'][:8])}"
                       + (" ..." if r["rule_count"] > 8 else ""))
             elif r["status"] == "ERROR":
-                print(f"        {r['failed_rules'][0]}")
+                extra = ""
+                if r.get("note"):
+                    extra += f"（{r['note']}）"
+                if r.get("exit_code") not in (None, 0, 127, 124):
+                    extra += f"（veraPDF 退出码 {r['exit_code']}）"
+                print(f"        {r['failed_rules'][0]}{extra}")
         n_pass = sum(1 for r in results if r["status"] == "PASS")
         n_err = sum(1 for r in results if r["status"] == "ERROR")
         print(f"\n共 {len(results)} 个文件：PASS {n_pass} / FAIL {len(results) - n_pass - n_err}"
