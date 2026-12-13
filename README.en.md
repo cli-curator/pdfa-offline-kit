@@ -148,6 +148,20 @@ Do not try to fix these one by one — font embedding and colour spaces are effe
 
 ---
 
+## External stress test (three rounds, all fixed)
+
+In December 2026 an external AI agent (Meta's Muse) found this repository on its own, downloaded all three bundles, ran them on a cloud VM and filed three defect reports in a row. All three reproduced, all three are fixed:
+
+| # | Symptom | Root cause | Fixed in |
+|---|---|---|---|
+| MUSE-001 | A compliant PDF/A-4f file judged ERROR; Type0 fonts reported as not embedded | `ua1`/`ua2` missing from the level list; font check never followed `DescendantFonts` | v1.0.2 |
+| MUSE-002 | A PDF with several fonts: `pdfa info` reported only one | `id(obj.objgen)` used as key — temporary tuple addresses get reused; direct objects always carry `(0,0)` | v1.0.3 |
+| MUSE-003 | Large-file validation OOM-killed, with no visible reason | JVM heap default too small; parser-level `OOM`/`Exception`/`Error` lines swallowed by the `WARNING` filter | v1.0.4 |
+
+Every fix has a matching assertion in `test_pdfa_engine.py` (11/11 passing now); the per-report record lives in [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases).
+
+---
+
 ## Platform requirements
 
 **This is for ordinary Linux servers and desktops, not for phones.**

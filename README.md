@@ -148,6 +148,20 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ---
 
+## 外部压测（三轮，都修了）
+
+2026 年 12 月，一个外部 AI 智能体（Meta 的 Muse）自己找到这个仓库，下载三个包、在云端虚拟机上跑起来，连续提了三份缺陷报告。三份都复现了，也都修了：
+
+| # | 症状 | 根因 | 修在哪 |
+|---|---|---|---|
+| MUSE-001 | 合规的 PDF/A-4f 被判 ERROR；Type0 字体误报"未嵌入" | 等级白名单缺 `ua1`/`ua2`；字体检查没沿 `DescendantFonts` 归属查找 | v1.0.2 |
+| MUSE-002 | 一份 PDF 有多个字体，`pdfa info` 只报 1 个 | `id(obj.objgen)` 作键，临时 tuple 地址被复用；直接对象 `objgen` 恒为 `(0,0)` | v1.0.3 |
+| MUSE-003 | 大文件校验 OOM，进程被杀且看不到原因 | JVM 默认堆过小；解析层 `OOM`/`Exception`/`Error` 行被 `WARNING` 规则吞掉 | v1.0.4 |
+
+每条修复在自检脚本 `test_pdfa_engine.py` 里都有对应断言，现在 11 项全过；逐条记录见 [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases)。
+
+---
+
 ## 平台要求（重要）
 
 **这是给普通 Linux 服务器 / 桌面用的，不是给手机用的。**
