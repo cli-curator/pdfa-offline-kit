@@ -21,6 +21,12 @@ err()  { printf '  \033[31m✗\033[0m %s\n' "$*"; fail=1; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 note() { printf '  \033[33m!\033[0m %s\n' "$*"; warn=1; }
 
+# 走 contents API 取文件正文：raw.githubusercontent 有 CDN 缓存，刚推送会读到旧内容
+fetch_repo_file() {
+  curl -fsSL -H "Accept: application/vnd.github.raw" "${API}/contents/$1?ref=main" 2>/dev/null \
+    || curl -fsSL "${RAW}/$1" 2>/dev/null
+}
+
 command -v curl >/dev/null || { echo "需要 curl"; exit 1; }
 command -v python3 >/dev/null || { echo "需要 python3"; exit 1; }
 
@@ -59,7 +65,7 @@ for p in "${PKGS[@]}"; do
 done
 
 echo "== 哈希一致 =="
-sums="$(curl -fsSL "${RAW}/SHA256SUMS.txt" 2>/dev/null)"
+sums="$(fetch_repo_file SHA256SUMS.txt)"
 if [ -z "$sums" ]; then
   err "取不到 SHA256SUMS.txt"
 else
@@ -94,7 +100,7 @@ else
 fi
 
 echo "== manifest 一致性 =="
-man="$(curl -fsSL "${RAW}/manifest.json" 2>/dev/null)"
+man="$(fetch_repo_file manifest.json)"
 if [ -z "$man" ]; then
   note "取不到 manifest.json"
 else
@@ -124,7 +130,7 @@ fi
 
 echo "== README 哈希前缀 =="
 for lang in README.md README.en.md; do
-  body="$(curl -fsSL "${RAW}/${lang}" 2>/dev/null)"
+  body="$(fetch_repo_file "${lang}")"
   [ -z "$body" ] && { note "${lang} 取不到"; continue; }
   for p in "${PKGS[@]}"; do
     want="$(printf '%s\n' "$sums" | awk -v n="$p" '$2==n{print $1}')"
