@@ -1,7 +1,7 @@
 {
   "schema": "pdfa-offline-kit/1",
-  "version": "1.0.1",
-  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.1",
+  "version": "1.0.4",
+  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.4",
   "disclaimer": "本仓库不包含自研软件。三个包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 977 行安装脚本、自检脚本与 pdfa.py 胶水层。",
   "not_our_software": true,
   "original_code": {
@@ -150,8 +150,8 @@
       "order": 3,
       "name": "03-pdfa-engine",
       "file": "03-pdfa-engine.zip",
-      "bytes": 106672854,
-      "sha256": "3b1db8b35365f2496067944e589221c52cdf5d9b6b1977e892be3b4f72442a53",
+      "bytes": 105315111,
+      "sha256": "a17db5f6f4aa0a7aaf070e4158a2e782e0e8c81082763e533fed5f2ff9250147",
       "purpose": "veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf 12.4.3 + pdfa 命令（PDF/A 校验与转换）",
       "installs_to": "<prefix>/{jre21,verapdf,qpdf,pdfa}",
       "commands": [
@@ -178,5 +178,12 @@
   "docs": {
     "platforms": "docs/PLATFORMS.md",
     "checksums": "SHA256SUMS.txt"
+  },
+  "standalone": {
+    "file": "pdfa-offline-kit-standalone-1.0.4.zip",
+    "bytes": 325854574,
+    "sha256": "1d2bcc44271955a3b1d7cbee03a393ca79e22ca11921ae8635f8f92b1d9841de",
+    "purpose": "三个包合成一个，首次离线部署用；日常升级只替换 03 包",
+    "usage": "unzip && sudo ./install.sh [prefix]"
   }
 }

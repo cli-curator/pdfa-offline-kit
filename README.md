@@ -38,6 +38,8 @@
 | 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 152 MB | `432100c2…a538d` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `a17db5f6…250147` |
 
+> **不想分三次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.4.zip`（310 MB）：三个包合成一个，解压后一条 `./install.sh` 全装完，适合首次离线部署。日常升级仍只需替换 03 包，不必重下这 310 MB。
+
 完整校验和见 [`manifest.json`](manifest.json)。
 
 **为什么拆三个？** 单个包 542MB 下载慢、失败要重来、想只用其中一部分也不方便。拆开后每个都在 200MB 以下，01 坏了不影响重下 03。

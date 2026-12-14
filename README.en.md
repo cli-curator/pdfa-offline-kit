@@ -38,6 +38,8 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 152 MB | `432100c2…a538d` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 102 MB | `a17db5f6…250147` |
 
+> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.4.zip` (310 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+
 Full checksums in [`manifest.json`](manifest.json).
 
 **Why three?** A single 310 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.

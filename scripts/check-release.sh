@@ -93,6 +93,35 @@ else
   done
 fi
 
+echo "== manifest 一致性 =="
+man="$(curl -fsSL "${RAW}/manifest.json" 2>/dev/null)"
+if [ -z "$man" ]; then
+  note "取不到 manifest.json"
+else
+  mver="$(printf '%s' "$man" | python3 -c 'import json,sys;print(json.load(sys.stdin).get("version",""))')"
+  if [ "v${mver}" = "$tag_name" ]; then ok "manifest.version = ${mver}"; else err "manifest.version=${mver} 与 ${tag_name} 不符"; fi
+  printf '%s' "$man" | python3 -c '
+import json,sys
+d=json.load(sys.stdin)
+for p in d.get("packages",[]): print("PKG\t"+p["file"]+"\t"+p["sha256"])
+s=d.get("standalone")
+if s: print("SA\t"+s["file"]+"\t"+s["sha256"]+"\t"+str(s.get("bytes","")))
+' > /tmp/_man.tsv
+  while IFS=$'\t' read -r kind file hash rest; do
+    case "$kind" in
+      PKG)
+        want="$(printf '%s\n' "$sums" | awk -v n="$file" '$2==n{print $1}')"
+        if [ -n "$want" ] && [ "$want" = "$hash" ]; then ok "manifest ${file} 哈希正确"
+        else err "manifest ${file} 哈希与 SHA256SUMS 不符"; fi ;;
+      SA)
+        have="$(awk -F'\t' -v n="$file" '$1==n{split($2,a,":");print a[2]}' /tmp/_rel_assets.tsv)"
+        if [ -z "$have" ]; then err "manifest 声明了 ${file}，但发行版里没有"
+        elif [ "$have" = "$hash" ]; then ok "manifest ${file} 哈希正确"
+        else err "manifest ${file} 哈希与资产不符"; fi ;;
+    esac
+  done < /tmp/_man.tsv
+fi
+
 echo "== README 哈希前缀 =="
 for lang in README.md README.en.md; do
   body="$(curl -fsSL "${RAW}/${lang}" 2>/dev/null)"
