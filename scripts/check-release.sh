@@ -34,6 +34,12 @@ fetch_repo_file() {
     || curl -fsSL "${RAW}/$1" 2>/dev/null
 }
 
+# API 优先走 gh（已认证，限额 5000/h）；未登录时才用 curl（60/h，很快会 403）。
+api_get() {
+  if command -v gh >/dev/null 2>&1 && gh api "$1" 2>/dev/null; then return 0; fi
+  curl -fsSL "https://api.github.com/$1" 2>/dev/null
+}
+
 command -v curl >/dev/null || { echo "需要 curl"; exit 1; }
 command -v python3 >/dev/null || { echo "需要 python3"; exit 1; }
 
@@ -44,8 +50,11 @@ else
 fi
 
 echo "== 发行版 =="
-if ! rel="$(curl -fsSL "$REL_URL" 2>/dev/null)"; then
-  echo "无法获取发行版信息：$REL_URL"; exit 1
+rel_path="${REL_URL#https://api.github.com/}"
+if ! rel="$(api_get "$rel_path")"; then
+  echo "无法获取发行版信息：$REL_URL"
+  echo "（未认证的 API 限额 60 次/小时；用 gh auth login 或 gh api 可提到 5000）"
+  exit 1
 fi
 
 tag_name="$(printf '%s' "$rel" | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')"
@@ -92,7 +101,7 @@ else
 fi
 
 echo "== latest 下载链接 =="
-if [ "$tag_name" != "$(curl -fsSL "${API}/releases/latest" | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')" ]; then
+if [ "$tag_name" != "$(api_get "repos/${REPO}/releases/latest" | python3 -c 'import json,sys;print(json.load(sys.stdin)["tag_name"])')" ]; then
   note "检查的不是最新发行版（${tag_name}），跳过链接检查"
 else
   for p in "${PKGS[@]}"; do
