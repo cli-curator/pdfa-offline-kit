@@ -130,37 +130,6 @@ def filetype_ok():
     return "魔数识别可用"
 
 
-def crypto_stack():
-    """cryptography / nacl / zstandard / gmssl 能否 import 并给出真实版本。"""
-    import cryptography, nacl, zstandard, Cryptodome
-    from importlib.metadata import version as _v
-    import gmssl  # noqa: F401  (gmssl 不暴露 __version__，版本从 dist-info 取)
-    return (f"cryptography {cryptography.__version__} / "
-            f"pynacl {nacl.__version__} / zstandard {zstandard.__version__} / "
-            f"gmssl {_v('gmssl')} (Cryptodome {Cryptodome.__version__})")
-
-
-def sm_crypto():
-    """国密 SM3/SM4/SM2 实跑：标准向量 + 加解密往返 + 签名验签。"""
-    from gmssl import sm2, sm3, sm4, func
-    h = sm3.sm3_hash(func.bytes_to_list(b"abc"))
-    want = "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0"
-    assert h == want, f"SM3 标准向量不符: {h}"
-    key = bytes.fromhex("0123456789abcdeffedcba9876543210")
-    msg = b"synap suite2"
-    c = sm4.CryptSM4(); c.set_key(key, sm4.SM4_ENCRYPT)
-    d = sm4.CryptSM4(); d.set_key(key, sm4.SM4_DECRYPT)
-    assert d.crypt_ecb(c.crypt_ecb(msg)).rstrip(b"\x00") == msg, "SM4 往返失败"
-    priv = "3945208f7b2144b13f36e38ac6d39f95889393692860b51a42fb81ef4df7c5b8"
-    pub = ("09f9df311e5421a150dd7d161e4bc5c672179fad1833fc076bb08ff356f35020"
-           "ccea490ce26775a52dc6ea718cc1aa600aed05fbf35e084a6632f6072da9ad13")
-    m = b"synap"
-    eng = sm2.CryptSM2(private_key=priv, public_key=pub)
-    sig = eng.sign(m, "a3c2e1b0d4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1")
-    assert eng.verify(sig, m), "SM2 验签失败"
-    return "SM3 向量 / SM4 往返 / SM2 签名验签 均通过"
-
-
 check("生成 PDF", make_pdf)
 check("渲染成图", render)
 check("抽取文本 (PyMuPDF)", extract_text)
@@ -173,8 +142,6 @@ check("XML 解析 (lxml)", lxml_xmp)
 check("RDF (rdflib)", rdflib_ok)
 check("onnxruntime", onnx_ok)
 check("文件类型识别", filetype_ok)
-check("加密与压缩 (cryptography/nacl/zstandard/gmssl)", crypto_stack)
-check("国密 SM2/SM3/SM4", sm_crypto)
 
 failed = [r for r in results if not r[0]]
 print()

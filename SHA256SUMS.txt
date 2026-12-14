@@ -1,4 +1,5 @@
 fa156bb1061c894267cf1a5528a6efe42b29a4caa08c584ea775f015c72ef442  01-python-runtime.zip
-0dabb287b0985daa5c4683053489ccfc86f0295b6d80ceba36f0cc761dd7ace3  02-pdf-libs.zip
+d57b90883b46505418f817f3ecb18cf549cfaa1dc07b52531baf87f1164eb4fe  02-pdf-libs.zip
 a17db5f6f4aa0a7aaf070e4158a2e782e0e8c81082763e533fed5f2ff9250147  03-pdfa-engine.zip
-c077d25e4cea2f8fc39b3386ba7bb003e30aca9fca099c4683e6dd06e00876f4  pdfa-offline-kit-standalone-1.0.6.zip
+af213619966e8a43479c2d36bdebfc3af77c1acd86c4f72707506d9f063c81c9  04-optional-crypto.zip
+de8c019f089cbed42519c2901f855206871ead62cfec56cd304899e26723c105  pdfa-offline-kit-standalone-1.0.7.zip

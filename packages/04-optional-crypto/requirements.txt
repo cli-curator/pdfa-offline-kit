@@ -1,0 +1,13 @@
+# 04 · 可选加密与压缩库 —— 直接依赖清单
+# 安装：pip install --no-index --find-links=./wheels -r requirements.txt
+#
+# 仅当你需要对文件做加密、签名或国密算法（SM2/SM3/SM4）处理时才需要安装；
+# 只做 PDF/A 检查与转换的用户可以跳过本包。
+
+# ---- 通用加密与压缩 ----
+pynacl==1.6.2          # Ed25519 / X25519 / SecretBox
+zstandard==0.26.0      # zstd 压缩
+
+# ---- 国密算法（SM2 / SM3 / SM4，可选）----
+gmssl==3.2.2           # 纯 Python 实现
+pycryptodomex==3.24.2  # gmssl 的唯一依赖，必须与它同包

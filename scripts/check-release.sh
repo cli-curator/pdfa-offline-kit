@@ -13,7 +13,7 @@ REPO="${REPO:-cli-curator/pdfa-offline-kit}"
 TAG="${1:-}"
 API="https://api.github.com/repos/${REPO}"
 RAW="https://raw.githubusercontent.com/${REPO}/main"
-PKGS=(01-python-runtime.zip 02-pdf-libs.zip 03-pdfa-engine.zip)
+PKGS=(01-python-runtime.zip 02-pdf-libs.zip 03-pdfa-engine.zip 04-optional-crypto.zip)
 
 fail=0
 warn=0
@@ -128,6 +128,8 @@ d=json.load(sys.stdin)
 for p in d.get("packages",[]): print("PKG\t"+p["file"]+"\t"+p["sha256"])
 s=d.get("standalone")
 if s: print("SA\t"+s["file"]+"\t"+s["sha256"]+"\t"+str(s.get("bytes","")))
+o=d.get("optional")
+if o: print("OPT\t"+o["file"]+"\t"+o["sha256"]+"\t"+str(o.get("bytes","")))
 ' > /tmp/_man.tsv
   while IFS=$'\t' read -r kind file hash rest; do
     case "$kind" in
@@ -135,7 +137,7 @@ if s: print("SA\t"+s["file"]+"\t"+s["sha256"]+"\t"+str(s.get("bytes","")))
         want="$(printf '%s\n' "$sums" | awk -v n="$file" '$2==n{print $1}')"
         if [ -n "$want" ] && [ "$want" = "$hash" ]; then ok "manifest ${file} 哈希正确"
         else err "manifest ${file} 哈希与 SHA256SUMS 不符"; fi ;;
-      SA)
+      SA|OPT)
         have="$(awk -F'\t' -v n="$file" '$1==n{split($2,a,":");print a[2]}' /tmp/_rel_assets.tsv)"
         if [ -z "$have" ]; then err "manifest 声明了 ${file}，但发行版里没有"
         elif [ "$have" = "$hash" ]; then ok "manifest ${file} 哈希正确"

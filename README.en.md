@@ -28,17 +28,18 @@ Under the hood: **veraPDF 1.30.4** (the reference PDF/A validator) + **Ghostscri
 
 ---
 
-## The three bundles
+## Three required bundles + one optional
 
-Install in order. Each bundle self-tests on install, so you know immediately whether it worked.
+Install in order. Each bundle self-tests on install, so you know immediately whether it worked. The first three are required; `04` is optional — skip it if you only check or convert PDF/A files.
 
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 59 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 30 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard / gmssl / pycryptodomex …) | 160 MB | `0dabb287…d7ace3` |
+| 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 151 MB | `d57b9088…4eb4fe` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
+| 04 | `04-optional-crypto.zip` | **optional**: 6 wheels (pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser) — encryption, signing, SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.6.zip` (319 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.7.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
@@ -103,6 +104,14 @@ A standalone CPython 3.12 that never touches the system Python. You get `python3
 26 pre-built wheels. 12 self-tests that **actually run the chain**: build a PDF → render to PNG → extract text → rewrite metadata with pikepdf → read page count with pypdf → extract text again with pdfminer → list fonts with fonttools.
 
 The four dependencies most often missed are included: `numpy`, `networkx`, `onnxruntime`, `pyyaml`. PyMuPDF 2.2 aborts `pip install` if any one is missing — which is where many "minimal" bundles quietly die.
+
+### 04 · Optional crypto & compression
+
+**Install only if you need encryption, signing, or SM2/SM3/SM4 processing. Skip it if you only check or convert PDF/A files.**
+
+6 wheels: `pynacl`, `zstandard`, `gmssl`, `pycryptodomex` (gmssl's hard dependency) plus `cffi` and `pycparser`. 6 self-tests that actually run: Ed25519 sign/verify, SecretBox round-trip, zstd round-trip, SM3 standard vector, SM4 ECB/CBC round-trip, SM2 sign/verify (including rejection of a tampered message).
+
+It does not change how 01/02/03 behave; without it, `pdfa check` and `pdfa convert` work exactly the same.
 
 ### 03 · PDF/A engine
 
@@ -211,7 +220,8 @@ Two layers: whether the **operating system** can install it (below), and whether
 └── packages/
     ├── 01-python-runtime/        install.sh / test_python_runtime.py / README
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README
-    └── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
+    ├── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
+    └── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README (optional)
 ```
 
 The repository holds scripts and documentation only — **all binaries live in [Releases](../../releases)**. To modify a script or rebuild a bundle, edit it and run the matching `packages/*/test_*.py`.

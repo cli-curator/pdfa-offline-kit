@@ -28,17 +28,18 @@
 
 ---
 
-## 三个包
+## 三个必装包 + 一个可选包
 
-按依赖顺序装。每个包都能独立自检，装完立刻知道好没好。
+按依赖顺序装。每个包都能独立自检，装完立刻知道好没好。前三个必装；`04` 是可选包，只做 PDF/A 检查与转换的话不用装。
 
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 59 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 30 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard / gmssl / pycryptodomex …） | 160 MB | `0dabb287…d7ace3` |
+| 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 151 MB | `d57b9088…4eb4fe` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 100 MB | `a17db5f6…250147` |
+| 04 | `04-optional-crypto.zip` | **可选**：6 个 wheel（pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser）—— 加密、签名、国密 SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **不想分三次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.6.zip`（319 MB）：三个包合成一个，解压后一条 `./install.sh` 全装完，适合首次离线部署。日常升级仍只需替换 03 包，不必重下这 319 MB。
+> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.7.zip`（320 MB）：四个包合成一个，解压后一条 `./install.sh` 全装完（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）。日常升级仍只需替换 03 包，不必重下这 320 MB。
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
@@ -100,9 +101,17 @@ dnf install -y ghostscript      # RHEL / Fedora
 
 ### 02 · PDF Python 库
 
-30 个预编译 wheel。自检 14 项，**真跑一遍链路**：造 PDF → 渲染成 PNG → 抽文本 → pikepdf 改元数据 → pypdf 读页数 → pdfminer 独立抽一遍 → fonttools 列字体。
+26 个预编译 wheel。自检 12 项，**真跑一遍链路**：造 PDF → 渲染成 PNG → 抽文本 → pikepdf 改元数据 → pypdf 读页数 → pdfminer 独立抽一遍 → fonttools 列字体。
 
 四个最容易漏的硬依赖已经带上：`numpy`、`networkx`、`onnxruntime`、`pyyaml`。PyMuPDF 2.2 缺任何一个，`pip install` 会直接中断——很多"精简包"就死在这一步。
+
+### 04 · 可选加密与压缩库
+
+**只有需要对文件做加密、签名或国密算法（SM2/SM3/SM4）处理时才装；只做 PDF/A 检查与转换可以跳过。**
+
+6 个 wheel：`pynacl`、`zstandard`、`gmssl`、`pycryptodomex`（gmssl 的硬依赖）+ `cffi`、`pycparser`。自检 6 项，同样实跑：Ed25519 签名验签、SecretBox 往返、zstd 压缩往返、SM3 标准向量、SM4 ECB/CBC 往返、SM2 签名验签（含篡改拒绝）。
+
+装它不影响 01/02/03 的任何行为；不装它，`pdfa check` / `pdfa convert` 完全正常。
 
 ### 03 · PDF/A 引擎
 
@@ -209,7 +218,8 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 └── packages/
     ├── 01-python-runtime/        install.sh / test_python_runtime.py / README
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README
-    └── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
+    ├── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
+    └── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README（可选）
 ```
 
 仓库里只有脚本和说明，**二进制都在 [Releases](../../releases)**。想改脚本、想自己打包，改完跑一遍 `packages/*/test_*.py` 就能验证。

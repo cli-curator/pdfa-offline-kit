@@ -5,7 +5,7 @@
 #   默认 dist=./dist  out=./dist
 #
 # 产物：pdfa-offline-kit-standalone-<版本>.zip
-# 注意：三个包内容本身已压缩，合包几乎不减小体积，总量约 310 MB。
+# 注意：各包内容本身已压缩，合包几乎不减小体积，总量约 320 MB。
 
 set -euo pipefail
 
@@ -16,7 +16,7 @@ OUT="$(cd "$OUT" && pwd)"
 DIST="$(cd "$DIST" && pwd)"
 VER="${VER:-$(gh release view --json tagName -q .tagName 2>/dev/null | sed 's/^v//')}"
 VER="${VER:-$(python3 -c 'import json;print(json.load(open("manifest.json"))["version"])' 2>/dev/null || echo "0.0.0")}"
-PKGS=(01-python-runtime 02-pdf-libs 03-pdfa-engine)
+PKGS=(01-python-runtime 02-pdf-libs 03-pdfa-engine 04-optional-crypto)
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 
@@ -47,16 +47,23 @@ for d in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
   BINDIR="$BINDIR" sh "$HERE/$d/install.sh" "$PREFIX"
 done
 
+# 00 是可选包：国密 SM2/SM3/SM4。只做 PDF/A 校验不需要，默认不装。
+if [ "${WITH_CRYPTO:-0}" = "1" ]; then
+  printf '\n\033[1;36m==== 04-optional-crypto（可选） ====\033[0m\n'
+  BINDIR="$BINDIR" sh "$HERE/04-optional-crypto/install.sh" "$PREFIX"
+fi
+
 printf '\n\033[1;32m[✓]\033[0m 三个组件都装好了\n'
 printf '    命令: %s/pdfa   （如不在 PATH，请把 %s 加入 PATH）\n' "$BINDIR" "$BINDIR"
 printf '    自检: pdfa check 你的文件.pdf\n'
+printf '    需要国密 SM2/SM3/SM4 时：WITH_CRYPTO=1 重跑本脚本，或单独装 04-optional-crypto\n'
 EOS
 chmod +x "$STAGE/install.sh"
 
 cat > "$STAGE/README.md" <<'EOS'
 # PDF/A Offline Kit · 单包版
 
-一个 zip 装完：Python 运行时 + 26 个 PDF 库 + veraPDF/qpdf 引擎。
+一个 zip 装完：Python 运行时 + 28 个 PDF 库 + veraPDF/qpdf 引擎。
 
 ```sh
 unzip pdfa-offline-kit-standalone-*.zip
@@ -68,14 +75,22 @@ BINDIR=$HOME/.local/bin ./install.sh $HOME/.local
 
 装完 `pdfa check your.pdf` 即可。
 
-**与三包版的区别**：内容完全相同，只是把三个包合成一个，适合首次离线部署。
-日常升级只需替换 03 包，不必重下这 310 MB。
+**需要国密 SM2/SM3/SM4**（电子签章、公文流转等）时加一个开关：
+
+```sh
+WITH_CRYPTO=1 sudo ./install.sh
+```
+
+包里已经带了 `04-optional-crypto`（可选，默认不装），不装不影响 PDF/A 校验。
+
+**与分开发行的区别**：内容完全相同，只是把四个包合成一个，适合首次离线部署。
+日常升级只需替换 03 包，不必重下这 320 MB。
 EOS
 
 NAME="pdfa-offline-kit-standalone-${VER}"
 rm -rf "$STAGE/$NAME"
 mkdir -p "$STAGE/$NAME"
-for item in 01-python-runtime 02-pdf-libs 03-pdfa-engine install.sh README.md; do
+for item in 01-python-runtime 02-pdf-libs 03-pdfa-engine 04-optional-crypto install.sh README.md; do
   mv "$STAGE/$item" "$STAGE/$NAME/"
 done
 mkdir -p "$OUT"
