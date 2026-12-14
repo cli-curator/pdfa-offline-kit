@@ -35,7 +35,7 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 60 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 28 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …) | 152 MB | `20b92f56…7e44a7` |
+| 02 | `02-pdf-libs.zip` | 28 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …) | 158 MB | `20b92f56…7e44a7` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 102 MB | `a17db5f6…250147` |
 
 > **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.5.zip` (317 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
@@ -150,17 +150,18 @@ Do not try to fix these one by one — font embedding and colour spaces are effe
 
 ---
 
-## External stress test (three rounds, all fixed)
+## External stress test (four rounds, all fixed)
 
-In December 2026 an external AI agent (Meta's Muse) found this repository on its own, downloaded all three bundles, ran them on a cloud VM and filed three defect reports in a row. All three reproduced, all three are fixed:
+In December 2026 an external AI agent (Meta's Muse) found this repository on its own, downloaded all three bundles, ran them on a cloud VM and filed three defect reports in a row. A fourth issue — a missing dependency — surfaced later during a real install. All four reproduced and are fixed:
 
 | # | Symptom | Root cause | Fixed in |
 |---|---|---|---|
 | MUSE-001 | A compliant PDF/A-4f file judged ERROR; Type0 fonts reported as not embedded | `ua1`/`ua2` missing from the level list; font check never followed `DescendantFonts` | v1.0.2 |
 | MUSE-002 | A PDF with several fonts: `pdfa info` reported only one | `id(obj.objgen)` used as key — temporary tuple addresses get reused; direct objects always carry `(0,0)` | v1.0.3 |
 | MUSE-003 | Large-file validation OOM-killed, with no visible reason | JVM heap default too small; parser-level `OOM`/`Exception`/`Error` lines swallowed by the `WARNING` filter | v1.0.4 |
+| MUSE-004 | After installing 02, `import nacl` / `import zstandard` raised ModuleNotFoundError | `pynacl`/`zstandard` missing from 02's requirements; and the third interpreter lookup in `install.sh` matched Ubuntu 24.04's system Python 3.12.3, so the wheels landed in the system environment | v1.0.5 |
 
-Every fix has a matching assertion in `test_pdfa_engine.py` (11/11 passing now); the per-report record lives in [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases).
+Every fix has a matching assertion in the self-test scripts (`test_pdfa_engine.py` 11/11, `test_pdf_libs.py` 13/13); the per-report record lives in [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases).
 
 ---
 

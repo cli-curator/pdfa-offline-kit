@@ -35,7 +35,7 @@
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 60 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 28 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …） | 152 MB | `20b92f56…7e44a7` |
+| 02 | `02-pdf-libs.zip` | 28 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …） | 158 MB | `20b92f56…7e44a7` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `a17db5f6…250147` |
 
 > **不想分三次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.5.zip`（317 MB）：三个包合成一个，解压后一条 `./install.sh` 全装完，适合首次离线部署。日常升级仍只需替换 03 包，不必重下这 317 MB。
@@ -150,17 +150,18 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ---
 
-## 外部压测（三轮，都修了）
+## 外部压测（四轮，都修了）
 
-2026 年 12 月，一个外部 AI 智能体（Meta 的 Muse）自己找到这个仓库，下载三个包、在云端虚拟机上跑起来，连续提了三份缺陷报告。三份都复现了，也都修了：
+2026 年 12 月，一个外部 AI 智能体（Meta 的 Muse）自己找到这个仓库，下载三个包、在云端虚拟机上跑起来，连续提了三份缺陷报告。之后在实际安装中又暴露一处依赖缺失，一并修了。四处都复现、都修了：
 
 | # | 症状 | 根因 | 修在哪 |
 |---|---|---|---|
 | MUSE-001 | 合规的 PDF/A-4f 被判 ERROR；Type0 字体误报"未嵌入" | 等级白名单缺 `ua1`/`ua2`；字体检查没沿 `DescendantFonts` 归属查找 | v1.0.2 |
 | MUSE-002 | 一份 PDF 有多个字体，`pdfa info` 只报 1 个 | `id(obj.objgen)` 作键，临时 tuple 地址被复用；直接对象 `objgen` 恒为 `(0,0)` | v1.0.3 |
 | MUSE-003 | 大文件校验 OOM，进程被杀且看不到原因 | JVM 默认堆过小；解析层 `OOM`/`Exception`/`Error` 行被 `WARNING` 规则吞掉 | v1.0.4 |
+| MUSE-004 | 装完 02 后 `import nacl` / `import zstandard` 直接 ModuleNotFoundError | 02 的依赖清单缺 `pynacl`/`zstandard`；且 `install.sh` 第三条解释器查找会命中 Ubuntu 24.04 自带的 Python 3.12.3，wheel 装进了系统环境 | v1.0.5 |
 
-每条修复在自检脚本 `test_pdfa_engine.py` 里都有对应断言，现在 11 项全过；逐条记录见 [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases)。
+每条修复在自检脚本里都有对应断言（`test_pdfa_engine.py` 11 项、`test_pdf_libs.py` 13 项，全过）；逐条记录见 [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases)。
 
 ---
 
