@@ -143,7 +143,9 @@ for lang in README.md README.en.md; do
     want="$(printf '%s\n' "$sums" | awk -v n="$p" '$2==n{print $1}')"
     [ -z "$want" ] && continue
     pre="${want:0:8}"
-    if printf '%s' "$body" | grep -q "$pre"; then
+    # 不用 printf|grep -q：pipefail 下 grep 提前退出会让 printf 收到 SIGPIPE，
+    # 管道返回 141，从而随机误报“文档已过期”。
+    if [[ "$body" == *"$pre"* ]]; then
       ok "${lang} 含 ${p} 前缀 ${pre}"
     else
       err "${lang} 未出现 ${p} 的哈希前缀 ${pre}（文档已过期）"
@@ -153,8 +155,9 @@ done
 
 echo
 if [ "$fail" -ne 0 ]; then
-  echo "结论：有硬错误。补齐方式："
-  echo "  gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip --repo ${REPO}"
+  echo "结论：有硬错误，按上面 ✗ 逐条处理："
+  echo "  · 资产缺失/哈希不符 → gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip --repo ${REPO}"
+  echo "  · 文档过期 → 改 README / manifest.json 后 git push"
   exit 1
 fi
 [ "$warn" -ne 0 ] && echo "结论：通过，但有告警。" || echo "结论：全部通过。"
