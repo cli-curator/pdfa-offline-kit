@@ -31,3 +31,7 @@ pyyaml==6.0.4
 # ---- 基础工具 ----
 packaging==26.4
 pyparsing==3.3.3
+
+# ---- 加密与压缩（pdfminer AES 解密 / 通用兼容）----
+pynacl==1.6.2
+zstandard==0.26.0

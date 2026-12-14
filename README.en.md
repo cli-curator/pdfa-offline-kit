@@ -35,14 +35,14 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 60 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 152 MB | `432100c2…a538d` |
+| 02 | `02-pdf-libs.zip` | 28 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …) | 152 MB | `20b92f56…7e44a7` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 102 MB | `a17db5f6…250147` |
 
-> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.4.zip` (310 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.5.zip` (317 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
-**Why three?** A single 310 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
+**Why three?** A single 317 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
 
 ---
 
@@ -224,7 +224,7 @@ The repository holds scripts and documentation only — **all binaries live in [
 | Component | Version | File | How it was checked | Result |
 |---|---|---|---|---|
 | **CPython** | 3.12.16 | `cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz` | against python-build-standalone `20261210/SHA256SUMS` | ✅ match |
-| **26 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 26/26 match |
+| **28 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 28/28 match |
 | **qpdf** | 12.4.3 | `qpdf-12.4.3-bin-linux-x86_64.zip` | against the same-named asset on `qpdf/qpdf` v12.4.3 | ✅ match |
 | **veraPDF** | 1.30.4 | `verapdf-installer.zip` | against `software.verapdf.org/rel/verapdf-installer.zip` | ✅ match |
 | **JRE** | 21.0.13.1 | `jre-21-vera/` | trimmed by us with `jlink` from Temurin JDK 21 | ⚠️ **derived, not an upstream artefact** |
@@ -250,7 +250,7 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 
 Not in the code. In three things:
 
-1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 26 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
+1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 28 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
 2. **Verified provenance** — the table above can be re-checked by you. A random "all-in-one" bundle from a file host cannot offer that.
 3. **A closed loop that was actually run** — `FAIL` → convert → `PASS`, verified on real files, not "it installed, so it works".
 

@@ -130,6 +130,13 @@ def filetype_ok():
     return "魔数识别可用"
 
 
+def crypto_stack():
+    """cryptography / nacl / zstandard 三者能否 import 并给出真实版本。"""
+    import cryptography, nacl, zstandard
+    return (f"cryptography {cryptography.__version__} / "
+            f"pynacl {nacl.__version__} / zstandard {zstandard.__version__}")
+
+
 check("生成 PDF", make_pdf)
 check("渲染成图", render)
 check("抽取文本 (PyMuPDF)", extract_text)
@@ -142,6 +149,7 @@ check("XML 解析 (lxml)", lxml_xmp)
 check("RDF (rdflib)", rdflib_ok)
 check("onnxruntime", onnx_ok)
 check("文件类型识别", filetype_ok)
+check("加密与压缩 (cryptography/nacl/zstandard)", crypto_stack)
 
 failed = [r for r in results if not r[0]]
 print()
