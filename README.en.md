@@ -36,7 +36,7 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 60 MB | `fa156bb1…ef442` |
 | 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 152 MB | `432100c2…a538d` |
-| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 102 MB | `3b1db8b3…42a53` |
+| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 102 MB | `a17db5f6…250147` |
 
 Full checksums in [`manifest.json`](manifest.json).
 

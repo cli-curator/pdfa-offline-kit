@@ -36,7 +36,7 @@
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 60 MB | `fa156bb1…ef442` |
 | 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 152 MB | `432100c2…a538d` |
-| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `3b1db8b3…42a53` |
+| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `a17db5f6…250147` |
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
