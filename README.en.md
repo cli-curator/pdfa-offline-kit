@@ -199,6 +199,7 @@ Two layers: whether the **operating system** can install it (below), and whether
 ├── README.md                     Chinese
 ├── README.en.md                  English (this file)
 ├── manifest.json                 machine-readable bundle manifest (with sha256)
+├── scripts/check-release.sh      post-release check: all three bundles on `latest` + hash match
 ├── THIRD-PARTY-NOTICES.md        third-party licences
 ├── LICENSE
 ├── docs/

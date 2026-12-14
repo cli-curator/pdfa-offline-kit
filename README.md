@@ -198,6 +198,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 ├── SHA256SUMS.txt                三个包的校验和（sha256sum -c 可直接用）
 ├── README.md
 ├── manifest.json                 机器可读的包清单（含 sha256）
+├── scripts/check-release.sh      发版自检：latest 是否自带三包、哈希是否与 SHA256SUMS 一致
 ├── THIRD-PARTY-NOTICES.md        第三方组件许可
 ├── LICENSE
 ├── docs/
