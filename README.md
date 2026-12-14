@@ -170,7 +170,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 | MUSE-003 | 大文件校验 OOM，进程被杀且看不到原因 | JVM 默认堆过小；解析层 `OOM`/`Exception`/`Error` 行被 `WARNING` 规则吞掉 | v1.0.4 |
 | MUSE-004 | 装完 02 后 `import nacl` / `import zstandard` 直接 ModuleNotFoundError | 02 的依赖清单缺 `pynacl`/`zstandard`；且 `install.sh` 第三条解释器查找会命中 Ubuntu 24.04 自带的 Python 3.12.3，wheel 装进了系统环境 | v1.0.5 |
 
-每条修复在自检脚本里都有对应断言（`test_pdfa_engine.py` 11 项、`test_pdf_libs.py` 14 项，全过）；逐条记录见 [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases)。
+每条修复在自检脚本里都有对应断言（`test_pdfa_engine.py` 11 项、`test_pdf_libs.py` 12 项，全过）；逐条记录见 [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases)。
 
 ---
 
@@ -233,7 +233,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 | 组件 | 版本 | 文件 | 核对方式 | 结果 |
 |---|---|---|---|---|
 | **CPython** | 3.12.16 | `cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz` | 对照 python-build-standalone `20261210/SHA256SUMS` | ✅ 一致 |
-| **30 个 wheel** | 见 `requirements.txt` | `*.whl` | 逐个对照 PyPI 官方 digest | ✅ 30/30 一致 |
+| **26 个 wheel** | 见 `requirements.txt` | `*.whl` | 逐个对照 PyPI 官方 digest | ✅ 26/26 一致 |
 | **qpdf** | 12.4.3 | `qpdf-12.4.3-bin-linux-x86_64.zip` | 对照 GitHub `qpdf/qpdf` v12.4.3 同名资产 | ✅ 一致 |
 | **veraPDF** | 1.30.4 | `verapdf-installer.zip` | 对照 `software.verapdf.org/rel/verapdf-installer.zip` | ✅ 一致 |
 | **JRE** | 21.0.13.1 | `jre-21-vera/` | 我们用 `jlink` 从 Temurin JDK 21 裁剪 | ⚠️ **派生物，非上游原件** |
@@ -259,7 +259,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 不在代码，在**这三件事**：
 
-1. **省掉收集**：veraPDF 的安装器是交互式的、qpdf 的构建要挑平台、30 个 wheel 有依赖闭包、CPython 要独立构建——凑齐这一套要半天
+1. **省掉收集**：veraPDF 的安装器是交互式的、qpdf 的构建要挑平台、26 个 wheel 有依赖闭包、CPython 要独立构建——凑齐这一套要半天
 2. **核对来源**：上面那张表，每个文件都能自己复核。网上随便下的整合包给不了这个
 3. **跑通闭环**：`FAIL` → 转换 → `PASS` 这条链路，我拿真实文件验过，不是"装上就算完"
 

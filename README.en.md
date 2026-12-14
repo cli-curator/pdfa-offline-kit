@@ -43,7 +43,7 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 
 Full checksums in [`manifest.json`](manifest.json).
 
-**Why three?** A single 319 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
+**Why three?** A single 320 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
 
 ---
 
@@ -235,7 +235,7 @@ The repository holds scripts and documentation only — **all binaries live in [
 | Component | Version | File | How it was checked | Result |
 |---|---|---|---|---|
 | **CPython** | 3.12.16 | `cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz` | against python-build-standalone `20261210/SHA256SUMS` | ✅ match |
-| **30 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 30/30 match |
+| **26 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 26/26 match |
 | **qpdf** | 12.4.3 | `qpdf-12.4.3-bin-linux-x86_64.zip` | against the same-named asset on `qpdf/qpdf` v12.4.3 | ✅ match |
 | **veraPDF** | 1.30.4 | `verapdf-installer.zip` | against `software.verapdf.org/rel/verapdf-installer.zip` | ✅ match |
 | **JRE** | 21.0.13.1 | `jre-21-vera/` | trimmed by us with `jlink` from Temurin JDK 21 | ⚠️ **derived, not an upstream artefact** |
@@ -261,7 +261,7 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 
 Not in the code. In three things:
 
-1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 30 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
+1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 26 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
 2. **Verified provenance** — the table above can be re-checked by you. A random "all-in-one" bundle from a file host cannot offer that.
 3. **A closed loop that was actually run** — `FAIL` → convert → `PASS`, verified on real files, not "it installed, so it works".
 
