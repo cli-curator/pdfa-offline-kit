@@ -21,8 +21,15 @@ err()  { printf '  \033[31m✗\033[0m %s\n' "$*"; fail=1; }
 ok()   { printf '  \033[32m✓\033[0m %s\n' "$*"; }
 note() { printf '  \033[33m!\033[0m %s\n' "$*"; warn=1; }
 
-# 走 contents API 取文件正文：raw.githubusercontent 有 CDN 缓存，刚推送会读到旧内容
+# 优先用本地 git 里的 origin/main：raw.githubusercontent 与 contents API 都有 CDN 缓存，
+# 刚推送会读到旧内容，导致误报“文档已过期”。
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -d "$ROOT/.git" ]; then git -C "$ROOT" fetch -q origin main 2>/dev/null || true; fi
+
 fetch_repo_file() {
+  if [ -d "$ROOT/.git" ] && git -C "$ROOT" cat-file -e "origin/main:$1" 2>/dev/null; then
+    git -C "$ROOT" show "origin/main:$1"; return 0
+  fi
   curl -fsSL -H "Accept: application/vnd.github.raw" "${API}/contents/$1?ref=main" 2>/dev/null \
     || curl -fsSL "${RAW}/$1" 2>/dev/null
 }
