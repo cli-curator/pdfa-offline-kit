@@ -263,7 +263,7 @@ Not in the code. In three things:
 
 1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 26 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
 2. **Verified provenance** — the table above can be re-checked by you. A random "all-in-one" bundle from a file host cannot offer that.
-3. **A closed loop that was actually run** — `FAIL` → convert → `PASS`, verified on real files, not "it installed, so it works".
+3. **A closed loop that was actually run** — `FAIL` → convert → `PASS`, verified on real files: two large real PDFs (127 pages / 18.0 MB, 158 pages / 4.4 MB) both validated as PDF/A-3b, in about 21 s and 12 s. Not "it installed, so it works".
 
 One sentence: **someone else's engines, plus a usable shell.** The shell is labour, but it is not invention.
 
