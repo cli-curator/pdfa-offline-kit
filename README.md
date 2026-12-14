@@ -34,9 +34,9 @@
 
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
-| 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 60 MB | `fa156bb1…ef442` |
+| 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 59 MB | `fa156bb1…ef442` |
 | 02 | `02-pdf-libs.zip` | 28 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …） | 158 MB | `20b92f56…7e44a7` |
-| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 102 MB | `a17db5f6…250147` |
+| 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 100 MB | `a17db5f6…250147` |
 
 > **不想分三次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.5.zip`（317 MB）：三个包合成一个，解压后一条 `./install.sh` 全装完，适合首次离线部署。日常升级仍只需替换 03 包，不必重下这 317 MB。
 
