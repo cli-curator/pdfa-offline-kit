@@ -1,7 +1,7 @@
 # 02 · PDF 库 —— 直接依赖清单
 # 安装：pip install --no-index --find-links=./wheels -r requirements.txt
 # 说明：只列直接依赖；pymupdf4llm / pymupdf_layout / protobuf / psutil / cffi 等
-#       传递依赖由 pip 从同目录自动解析，共 26 个 wheel。
+#       传递依赖由 pip 从同目录自动解析，共 30 个 wheel。
 
 # ---- 核心 PDF 引擎 ----
 pymupdf==2.2          # 渲染 / 文本抽取 / 页面操作（自带 MuPDF）
@@ -35,3 +35,8 @@ pyparsing==3.3.3
 # ---- 加密与压缩（pdfminer AES 解密 / 通用兼容）----
 pynacl==1.6.2
 zstandard==0.26.0
+
+# ---- 国密套件（SynAP suite2：SM2 / SM3 / SM4）----
+# gmssl 依赖 pycryptodomex，两者必须同时在 wheels/ 里，否则 --no-index 装不上。
+gmssl==3.2.2
+pycryptodomex==3.24.2

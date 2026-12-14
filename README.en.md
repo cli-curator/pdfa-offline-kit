@@ -35,14 +35,14 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 59 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 28 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard …) | 158 MB | `20b92f56…7e44a7` |
+| 02 | `02-pdf-libs.zip` | 30 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools / pynacl / zstandard / gmssl / pycryptodomex …) | 160 MB | `0dabb287…d7ace3` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
 
-> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.5.zip` (317 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want three downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.6.zip` (319 MB): all three packages plus one `./install.sh`. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
-**Why three?** A single 317 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
+**Why three?** A single 319 MB archive is slow to download, restarts from zero on failure, and forces you to take everything. Split, each bundle stays under 200 MB — a broken 01 does not cost you 03.
 
 ---
 
@@ -161,7 +161,7 @@ In December 2026 an external AI agent (Meta's Muse) found this repository on its
 | MUSE-003 | Large-file validation OOM-killed, with no visible reason | JVM heap default too small; parser-level `OOM`/`Exception`/`Error` lines swallowed by the `WARNING` filter | v1.0.4 |
 | MUSE-004 | After installing 02, `import nacl` / `import zstandard` raised ModuleNotFoundError | `pynacl`/`zstandard` missing from 02's requirements; and the third interpreter lookup in `install.sh` matched Ubuntu 24.04's system Python 3.12.3, so the wheels landed in the system environment | v1.0.5 |
 
-Every fix has a matching assertion in the self-test scripts (`test_pdfa_engine.py` 11/11, `test_pdf_libs.py` 13/13); the per-report record lives in [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases).
+Every fix has a matching assertion in the self-test scripts (`test_pdfa_engine.py` 11/11, `test_pdf_libs.py` 14/14); the per-report record lives in [Releases](https://github.com/cli-curator/pdfa-offline-kit/releases).
 
 ---
 
@@ -225,7 +225,7 @@ The repository holds scripts and documentation only — **all binaries live in [
 | Component | Version | File | How it was checked | Result |
 |---|---|---|---|---|
 | **CPython** | 3.12.16 | `cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz` | against python-build-standalone `20261210/SHA256SUMS` | ✅ match |
-| **28 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 28/28 match |
+| **30 wheels** | see `requirements.txt` | `*.whl` | against the official PyPI digest, one by one | ✅ 30/30 match |
 | **qpdf** | 12.4.3 | `qpdf-12.4.3-bin-linux-x86_64.zip` | against the same-named asset on `qpdf/qpdf` v12.4.3 | ✅ match |
 | **veraPDF** | 1.30.4 | `verapdf-installer.zip` | against `software.verapdf.org/rel/verapdf-installer.zip` | ✅ match |
 | **JRE** | 21.0.13.1 | `jre-21-vera/` | trimmed by us with `jlink` from Temurin JDK 21 | ⚠️ **derived, not an upstream artefact** |
@@ -251,7 +251,7 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 
 Not in the code. In three things:
 
-1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 28 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
+1. **Skipping the collection** — veraPDF ships an interactive installer, qpdf needs a platform-appropriate build, 30 wheels carry a dependency closure, CPython has to be built standalone. Assembling that takes half a day.
 2. **Verified provenance** — the table above can be re-checked by you. A random "all-in-one" bundle from a file host cannot offer that.
 3. **A closed loop that was actually run** — `FAIL` → convert → `PASS`, verified on real files, not "it installed, so it works".
 
