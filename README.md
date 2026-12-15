@@ -13,7 +13,7 @@
 
 > ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，30 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
 >
-> 原创部分一共 **977 行**，逐项列在 [这不是我们写的](#这不是我们写的)。
+> 原创部分一共 **1,480 行**（三个必装包 1,319 行 + 可选 04 包 161 行），逐项列在 [这不是我们写的](#这不是我们写的)。
 
 不联网、不 `apt`、不 `pip install` 从外网拉包。下载解压，跑一条 `install.sh`，就能做：
 
@@ -39,11 +39,11 @@
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **可选**：6 个 wheel（pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser）—— 加密、签名、国密 SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.7.zip`（320 MB）：四个包合成一个，解压后一条 `./install.sh` 全装完（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）。日常升级仍只需替换 03 包，不必重下这 320 MB。
+> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.7.zip`（320 MB）：四个包合成一个，解压后一条 `./install.sh` 装完三个必装包（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）；分开发的 `install-all.sh` 只装 01/02/03，要用 04 请单独装。日常升级仍只需替换 03 包，不必重下这 320 MB。
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
-**为什么拆三个？** 单个包 542MB 下载慢、失败要重来、想只用其中一部分也不方便。拆开后每个都在 200MB 以下，01 坏了不影响重下 03。
+**为什么拆三个？** 单个包 320MB 下载慢、失败要重来、想只用其中一部分也不方便。拆开后每个都在 200MB 以下，01 坏了不影响重下 03。
 
 ---
 
@@ -57,15 +57,22 @@ sudo sh install-all.sh                 # 装到 /opt/pdfa-kit，命令进 /usr/l
 # 免 root： sh install-all.sh $HOME/.local      → 命令进 $HOME/.local/bin
 ```
 
-脚本先检查平台（Linux / x86_64 / glibc ≥ 2.28，非安卓、非 musl），再依次下载三个包、**用 `SHA256SUMS.txt` 比对校验和**、逐个安装并跑自检，任何一步失败立即停，不留半残环境。三个 zip 已在当前目录时优先用本地的，可离线安装（自改过的包用 `SKIP_VERIFY=1` 跳过校验）。
+脚本先检查平台（Linux / x86_64 / glibc ≥ 2.28，非安卓、非 musl），再依次下载三个必装包、**用 `SHA256SUMS.txt` 比对校验和**、逐个安装并跑自检，任何一步失败立即停，不留半残环境。三个 zip 已在当前目录时优先用本地的，可离线安装（自改过的包用 `SKIP_VERIFY=1` 跳过校验）。
 
-**方式二：手动装三个包**
+**方式二：手动装三个必装包**
 
 ```bash
 for p in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
   curl -LO https://github.com/cli-curator/pdfa-offline-kit/releases/latest/download/$p.zip
   unzip -q $p.zip && (cd $p && sudo ./install.sh)
 done
+```
+
+需要加密或国密（SM2/SM3/SM4）时，再单独装可选包：
+
+```bash
+curl -LO https://github.com/cli-curator/pdfa-offline-kit/releases/latest/download/04-optional-crypto.zip
+unzip -q 04-optional-crypto.zip && (cd 04-optional-crypto && sudo ./install.sh)
 ```
 
 **试一下**
@@ -161,7 +168,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ## 外部压测（四轮，都修了）
 
-2026 年 12 月，一个外部 AI 智能体（Meta 的 Muse）自己找到这个仓库，下载三个包、在云端虚拟机上跑起来，连续提了三份缺陷报告。之后在实际安装中又暴露一处依赖缺失，一并修了。四处都复现、都修了：
+2026 年 12 月，一个外部 AI 智能体（Meta 的 Muse）自己找到这个仓库，下载三个必装包、在云端虚拟机上跑起来，连续提了三份缺陷报告。之后在实际安装中又暴露一处依赖缺失，一并修了。四处都复现、都修了：
 
 | # | 症状 | 根因 | 修在哪 |
 |---|---|---|---|
@@ -187,7 +194,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 | **C 库** | **glibc ≥ 2.28**（Ubuntu 22.04 是 2.35，RHEL 8 是 2.28，都满足） |
 | **基础工具** | `sh`、`unzip`、`tar`、`curl` 或 `wget`（`install-all.sh` 会检查） |
 | **权限** | 装到 `/opt` 需要 root；装用户目录不需要 |
-| **磁盘** | 三个包合计约 315MB，装完约 730MB |
+| **磁盘** | 三个必装包合计约 311 MB（另可选 04 约 8.9 MB），装完约 730 MB |
 | **Ghostscript** | 仅 `pdfa convert` 需要（`apt install -y ghostscript`），校验不需要 |
 
 ### 明确不支持
@@ -206,11 +213,11 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ```
 .
-├── install-all.sh                一键装完三个包（含平台检查与 sha256 校验）
-├── SHA256SUMS.txt                三个包的校验和（sha256sum -c 可直接用）
+├── install-all.sh                一键装完三个必装包（含平台检查与 sha256 校验）
+├── SHA256SUMS.txt                四个包（含可选 04）的校验和（sha256sum -c 可直接用）
 ├── README.md
 ├── manifest.json                 机器可读的包清单（含 sha256）
-├── scripts/check-release.sh      发版自检：latest 是否自带三包、哈希是否与 SHA256SUMS 一致
+├── scripts/check-release.sh      发版自检：latest 是否自带四个包、哈希是否与 SHA256SUMS 一致
 ├── THIRD-PARTY-NOTICES.md        第三方组件许可
 ├── LICENSE
 ├── docs/
@@ -226,7 +233,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ## 这不是我们写的
 
-**三个包里没有一样自研软件。** 全部是上游项目的原样文件，我们只加了一层安装脚本和命令包装。
+**三个必装包和可选 04 包里没有一样自研软件。** 全部是上游项目的原样文件，我们只加了一层安装脚本和命令包装。
 
 ### 上游文件核对（逐个比对过官方值）
 
@@ -240,18 +247,22 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 最后一行要特别说明：**这个 JRE 是我们自己裁的**。上游 Temurin JDK 347MB，用 `jlink` 去掉编译器、调试器、文档、源码，剩 60MB。所以它既不是"上游原样"，也不是"我们写的软件"——是**用上游工具处理上游产物**得到的派生文件。
 
-### 我们写的部分（977 行，就这些）
+### 我们写的部分（1,480 行，就这些）
 
 | 文件 | 行数 | 干什么 |
 |---|---|---|
-| `install-all.sh` | 205 | 一键装三个包，含平台闸门与 sha256 校验 |
-| `packages/03-pdfa-engine/scripts/pdfa.py` | 200 | `pdfa check / info / convert` 三个命令的胶水层 |
-| `packages/03-pdfa-engine/test_pdfa_engine.py` | 153 | 03 包自检（6 项） |
+| `install-all.sh` | 205 | 一键装三个必装包，含平台闸门与 sha256 校验 |
+| `packages/03-pdfa-engine/scripts/pdfa.py` | 382 | `pdfa check / info / convert` 三个命令的胶水层 |
+| `packages/03-pdfa-engine/test_pdfa_engine.py` | 311 | 03 包自检（6 项） |
 | `packages/02-pdf-libs/test_pdf_libs.py` | 151 | 02 包自检（12 项） |
 | `packages/01-python-runtime/test_python_runtime.py` | 97 | 01 包自检（9 项） |
 | `packages/03-pdfa-engine/install.sh` | 90 | 装 veraPDF/JRE/qpdf |
 | `packages/01-python-runtime/install.sh` | 44 | 装 CPython |
-| `packages/02-pdf-libs/install.sh` | 37 | 装 wheel |
+| `packages/02-pdf-libs/install.sh` | 39 | 装 wheel |
+| `packages/04-optional-crypto/install.sh` | 42 | 装加密 wheel（可选包） |
+| `packages/04-optional-crypto/test_optional_crypto.py` | 119 | 04 包自检（6 项） |
+
+前八项属三个必装包，合计 **1,319 行**；后两项属可选 04 包，合计 **161 行**；总计 **1,480 行**。
 
 另外 `scripts/PDFA_def.ps` **是 Ghostscript 发行版自带的样例文件**，我们只改了一行——把 ICC 配置的路径换成绝对路径。这不算我们的作品。
 
@@ -269,7 +280,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ## 许可
 
-**MIT 只覆盖我们写的那 977 行脚本和文档。** 三个包里打包的第三方组件各有各的许可，**商用分发前必须逐项确认**，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+**MIT 只覆盖我们写的那 1,480 行脚本和文档。** 三个必装包和 04 里打包的第三方组件各有各的许可，**商用分发前必须逐项确认**，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
 最容易踩的两条：
 

@@ -2,10 +2,10 @@
   "schema": "pdfa-offline-kit/1",
   "version": "1.0.7",
   "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.7",
-  "disclaimer": "本仓库不包含自研软件。三个包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 977 行安装脚本、自检脚本与 pdfa.py 胶水层。",
+  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,480 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行）。",
   "not_our_software": true,
   "original_code": {
-    "total_lines": 977,
+    "total_lines": 1480,
     "files": [
       {
         "path": "install-all.sh",
@@ -14,12 +14,12 @@
       },
       {
         "path": "packages/03-pdfa-engine/scripts/pdfa.py",
-        "lines": 200,
+        "lines": 382,
         "role": "pdfa check/info/convert 胶水层"
       },
       {
         "path": "packages/03-pdfa-engine/test_pdfa_engine.py",
-        "lines": 153,
+        "lines": 311,
         "role": "03 包自检"
       },
       {
@@ -44,8 +44,18 @@
       },
       {
         "path": "packages/02-pdf-libs/install.sh",
-        "lines": 37,
+        "lines": 39,
         "role": "装 wheel"
+      },
+      {
+        "path": "packages/04-optional-crypto/install.sh",
+        "lines": 42,
+        "role": "装加密 wheel（可选包）"
+      },
+      {
+        "path": "packages/04-optional-crypto/test_optional_crypto.py",
+        "lines": 119,
+        "role": "04 包自检"
       }
     ],
     "borrowed_files": [
@@ -54,7 +64,9 @@
         "origin": "Ghostscript 发行版样例文件",
         "change": "仅把 ICCProfile 路径改成绝对路径，其余未动"
       }
-    ]
+    ],
+    "total_lines_required": 1319,
+    "total_lines_optional": 161
   },
   "provenance": [
     {

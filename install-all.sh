@@ -1,6 +1,6 @@
 #!/bin/sh
 # ============================================================
-#  pdfa-offline-kit · 一键安装三个包
+#  pdfa-offline-kit · 一键安装三个必装包（04 可选包需单独装）
 #
 #  用法:
 #    sudo ./install-all.sh                  # 装到 /opt/pdfa-kit，命令进 /usr/local/bin

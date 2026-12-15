@@ -4,11 +4,11 @@
 
 ![pdfa check → FAIL, convert → re-check PASS (real output)](docs/demo.png)
 
-> ⚠️ **None of the engines here are ours.** veraPDF belongs to the veraPDF Consortium, qpdf to Jay Berkenbilt, CPython to the Python Software Foundation, and the 26 Python wheels to their respective authors. What we did is **collect, verify provenance, package, and write a thin usable shell**.
+> ⚠️ **None of the engines here are ours.** veraPDF belongs to the veraPDF Consortium, qpdf to Jay Berkenbilt, CPython to the Python Software Foundation, and the 30 Python libraries to their respective authors. What we did is **collect, verify provenance, package, and write a thin usable shell**.
 >
-> The original code is **977 lines**, itemised in [What we actually wrote](#what-we-actually-wrote).
+> The original code is **1,480 lines** (1,319 in the three required bundles + 161 in the optional 04 bundle), itemised in [What we actually wrote](#what-we-actually-wrote).
 
-**Three offline bundles that turn a clean Linux x86_64 box into a working PDF workstation.**
+**Three required offline bundles (plus one optional) that turn a clean Linux x86_64 box into a working PDF workstation.**
 
 > **Runs on:** standard x86_64 Linux (Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE, glibc ≥ 2.28, with a real shell and `unzip`/`tar`).
 > **Does not run on:** Android / Termux, Alpine and other musl systems, distroless images, ARM / arm64, macOS, Windows. See [Platform requirements](#platform-requirements).
@@ -39,7 +39,7 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **optional**: 6 wheels (pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser) — encryption, signing, SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.7.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.7.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
@@ -57,15 +57,22 @@ sudo sh install-all.sh                 # installs to /opt/pdfa-kit, commands int
 # no root: sh install-all.sh $HOME/.local   → commands into $HOME/.local/bin
 ```
 
-The script checks the platform first (Linux / x86_64 / glibc ≥ 2.28, not Android, not musl), then downloads the three bundles, **verifies them against `SHA256SUMS.txt`**, installs each and runs its self-test. Any failure stops immediately — no half-installed environment left behind. If the three zips are already in the current directory they are used first, so this works fully offline (`SKIP_VERIFY=1` skips the checksum if you modified a bundle).
+The script checks the platform first (Linux / x86_64 / glibc ≥ 2.28, not Android, not musl), then downloads the three required bundles, **verifies them against `SHA256SUMS.txt`**, installs each and runs its self-test. Any failure stops immediately — no half-installed environment left behind. If the three zips are already in the current directory they are used first, so this works fully offline (`SKIP_VERIFY=1` skips the checksum if you modified a bundle).
 
-**Option 2: install the three bundles by hand**
+**Option 2: install the three required bundles by hand**
 
 ```bash
 for p in 01-python-runtime 02-pdf-libs 03-pdfa-engine; do
   curl -LO https://github.com/cli-curator/pdfa-offline-kit/releases/latest/download/$p.zip
   unzip -q $p.zip && (cd $p && sudo ./install.sh)
 done
+```
+
+Need encryption or SM2/SM3/SM4? Install the optional bundle separately:
+
+```bash
+curl -LO https://github.com/cli-curator/pdfa-offline-kit/releases/latest/download/04-optional-crypto.zip
+unzip -q 04-optional-crypto.zip && (cd 04-optional-crypto && sudo ./install.sh)
 ```
 
 **Try it**
@@ -187,7 +194,7 @@ Two layers: whether the **operating system** can install it (below), and whether
 | **C library** | **glibc ≥ 2.28** (Ubuntu 22.04 ships 2.35, RHEL 8 ships 2.28 — both fine) |
 | **Base tools** | `sh`, `unzip`, `tar`, `curl` or `wget` (checked by `install-all.sh`) |
 | **Privileges** | root for `/opt`; none for a home-directory install |
-| **Disk** | ~315 MB of downloads, ~730 MB installed |
+| **Disk** | ~311 MB for the three required bundles (~320 MB with the optional 04), ~730 MB installed |
 | **Ghostscript** | only for `pdfa convert` (`apt install -y ghostscript`); validation does not need it |
 
 ### Explicitly unsupported
@@ -206,12 +213,12 @@ Two layers: whether the **operating system** can install it (below), and whether
 
 ```
 .
-├── install-all.sh                one-shot installer (platform gate + sha256 verification)
-├── SHA256SUMS.txt                checksums for the three bundles (usable with sha256sum -c)
+├── install-all.sh                one-shot installer for the three required bundles (platform gate + sha256 verification)
+├── SHA256SUMS.txt                checksums for all four bundles, optional 04 included (usable with sha256sum -c)
 ├── README.md                     Chinese
 ├── README.en.md                  English (this file)
 ├── manifest.json                 machine-readable bundle manifest (with sha256)
-├── scripts/check-release.sh      post-release check: all three bundles on `latest` + hash match
+├── scripts/check-release.sh      post-release check: all four bundles on `latest` + hash match
 ├── THIRD-PARTY-NOTICES.md        third-party licences
 ├── LICENSE
 ├── docs/
@@ -228,7 +235,7 @@ The repository holds scripts and documentation only — **all binaries live in [
 
 ## This is not our software
 
-**Nothing in the three bundles is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
+**Nothing in the three required bundles or the optional 04 bundle is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
 
 ### Upstream verification (each file compared against the official value)
 
@@ -246,14 +253,18 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 
 | File | Lines | Purpose |
 |---|---|---|
-| `install-all.sh` | 205 | one-shot install, platform gate + sha256 verification |
-| `packages/03-pdfa-engine/scripts/pdfa.py` | 200 | the `pdfa check / info / convert` glue layer |
-| `packages/03-pdfa-engine/test_pdfa_engine.py` | 153 | bundle 03 self-test (6 checks) |
+| `install-all.sh` | 205 | one-shot install of the three required bundles, platform gate + sha256 verification |
+| `packages/03-pdfa-engine/scripts/pdfa.py` | 382 | the `pdfa check / info / convert` glue layer |
+| `packages/03-pdfa-engine/test_pdfa_engine.py` | 311 | bundle 03 self-test (6 checks) |
 | `packages/02-pdf-libs/test_pdf_libs.py` | 151 | bundle 02 self-test (12 checks) |
 | `packages/01-python-runtime/test_python_runtime.py` | 97 | bundle 01 self-test (9 checks) |
 | `packages/03-pdfa-engine/install.sh` | 90 | installs veraPDF / JRE / qpdf |
 | `packages/01-python-runtime/install.sh` | 44 | installs CPython |
-| `packages/02-pdf-libs/install.sh` | 37 | installs the wheels |
+| `packages/02-pdf-libs/install.sh` | 39 | installs the wheels |
+| `packages/04-optional-crypto/install.sh` | 42 | installs the crypto wheels (optional bundle) |
+| `packages/04-optional-crypto/test_optional_crypto.py` | 119 | bundle 04 self-test (6 checks) |
+
+The first eight belong to the three required bundles and add up to **1,319 lines**; the last two belong to the optional 04 bundle and add up to **161 lines**; **1,480 lines** in total.
 
 `scripts/PDFA_def.ps` **is a sample file shipped with Ghostscript**; we changed one line to point at an absolute ICC path. Not our work either.
 
@@ -271,7 +282,7 @@ One sentence: **someone else's engines, plus a usable shell.** The shell is labo
 
 ## Licence
 
-**MIT covers only the 977 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+**MIT covers only the 1,480 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 The two most common traps:
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 发版后自检：确认 latest release 自带全部三个包，且哈希与 SHA256SUMS.txt 一致。
+# 发版后自检：确认 latest release 自带全部四个包（含可选 04），且哈希与 SHA256SUMS.txt 一致。
 #
 #   bash scripts/check-release.sh            # 检查最新发行版
 #   bash scripts/check-release.sh v1.0.4     # 检查指定 tag
@@ -73,7 +73,7 @@ echo "== 资产齐备 =="
 for p in "${PKGS[@]}"; do
   line="$(awk -F'\t' -v n="$p" '$1==n' /tmp/_rel_assets.tsv)"
   if [ -z "$line" ]; then
-    err "缺少 ${p}（最新发行版必须自带全部三个包，否则 releases/latest/download 会 404）"
+    err "缺少 ${p}（最新发行版必须自带全部四个包，否则 releases/latest/download 会 404）"
   else
     sz="$(printf '%s' "$line" | cut -f3)"
     ok "${p} 存在（$((sz/1048576)) MB）"
@@ -167,7 +167,7 @@ done
 echo
 if [ "$fail" -ne 0 ]; then
   echo "结论：有硬错误，按上面 ✗ 逐条处理："
-  echo "  · 资产缺失/哈希不符 → gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip --repo ${REPO}"
+  echo "  · 资产缺失/哈希不符 → gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip dist/04-optional-crypto.zip --repo ${REPO}"
   echo "  · 文档过期 → 改 README / manifest.json 后 git push"
   exit 1
 fi
