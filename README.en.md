@@ -6,7 +6,7 @@
 
 > ⚠️ **None of the engines here are ours.** veraPDF belongs to the veraPDF Consortium, qpdf to Jay Berkenbilt, CPython to the Python Software Foundation, and the 30 Python libraries to their respective authors. What we did is **collect, verify provenance, package, and write a thin usable shell**.
 >
-> The original code is **1,480 lines** (1,319 in the three required bundles + 161 in the optional 04 bundle), itemised in [What we actually wrote](#what-we-actually-wrote).
+> The original code is **1,628 lines** (1,319 in the three required bundles + 161 in the optional 04 bundle + 148 in the optional 05 bundle), itemised in [What we actually wrote](#what-we-actually-wrote).
 
 **Three required offline bundles (plus one optional) that turn a clean Linux x86_64 box into a working PDF workstation.**
 
@@ -28,9 +28,9 @@ Under the hood: **veraPDF 1.30.4** (the reference PDF/A validator) + **Ghostscri
 
 ---
 
-## Three required bundles + one optional
+## Three required bundles + two optional
 
-Install in order. Each bundle self-tests on install, so you know immediately whether it worked. The first three are required; `04` is optional — skip it if you only check or convert PDF/A files.
+Install in order. Each bundle self-tests on install, so you know immediately whether it worked. The first three are required; `04` (crypto / SM2-SM4) and `05` (PDF image toolchain) are optional — skip both if you only check or convert PDF/A files.
 
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
@@ -38,8 +38,9 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 151 MB | `4f0734bc…38de00` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **optional**: 6 wheels (pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser) — encryption, signing, SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
+| 05 | `05-pdf-image.zip` | **optional**: PDF image toolchain — pyvips + prebuilt libvips 8.18.8 (with MozJPEG) + ExifTool 13.68 + 8 source tarballs | 93 MB | `31696314…9e472` |
 
-> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.8.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.1.0.zip` (320 MB): packages 01–04 plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. `05` is not in the standalone; download it separately. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
@@ -120,6 +121,17 @@ The four dependencies most often missed are included: `numpy`, `networkx`, `onnx
 
 It does not change how 01/02/03 behave; without it, `pdfa check` and `pdfa convert` work exactly the same.
 
+### 05 · PDF image toolchain
+
+**For "pull images out of a PDF, recompress them, read EXIF, convert colour space". Skip it if you only check or convert PDF/A files.**
+
+pyvips 3.2.0 + prebuilt libvips 8.18.8 (with MozJPEG), ExifTool 13.68 (a pure Perl script, unpack and run), plus eight source tarballs — libvips 8.19.0 / MozJPEG 4.1.5 / lcms2 2.17 / libwebp 1.5.0 / libtiff 4.7.0 / libexif 0.6.25 / libxml2 2.14.6 / nasm 2.16.03 — for building trellis or sharp_yuv yourself.
+
+6 self-tests that actually run: import and versions, JPEG round-trip, MozJPEG trellis taking effect (540 B → 345 B), four output formats, `exiftool -ver`, source tarballs present. Requires `perl` on the system; `sharp_yuv` is not in the 8.18.8 prebuilt — build 8.19.0 yourself if you need it, as the README says. No pretending.
+
+It does not change how 01/02/03/04 behave.
+
+
 ### 03 · PDF/A engine
 
 veraPDF + a trimmed JRE (`jlink`, 347 MB → 60 MB) + qpdf + the `pdfa` command.
@@ -194,7 +206,7 @@ Two layers: whether the **operating system** can install it (below), and whether
 | **C library** | **glibc ≥ 2.28** (Ubuntu 22.04 ships 2.35, RHEL 8 ships 2.28 — both fine) |
 | **Base tools** | `sh`, `unzip`, `tar`, `curl` or `wget` (checked by `install-all.sh`) |
 | **Privileges** | root for `/opt`; none for a home-directory install |
-| **Disk** | ~311 MB for the three required bundles (~320 MB with the optional 04), ~730 MB installed |
+| **Disk** | ~311 MB for the three required bundles (~320 MB with the optional 04, ~413 MB with 05 too), ~730 MB installed |
 | **Ghostscript** | only for `pdfa convert` (`apt install -y ghostscript`); validation does not need it |
 
 ### Explicitly unsupported
@@ -214,11 +226,11 @@ Two layers: whether the **operating system** can install it (below), and whether
 ```
 .
 ├── install-all.sh                one-shot installer for the three required bundles (platform gate + sha256 verification)
-├── SHA256SUMS.txt                checksums for all four bundles, optional 04 included (usable with sha256sum -c)
+├── SHA256SUMS.txt                checksums for all five bundles, optional 04 / 05 included (usable with sha256sum -c)
 ├── README.md                     Chinese
 ├── README.en.md                  English (this file)
 ├── manifest.json                 machine-readable bundle manifest (with sha256)
-├── scripts/check-release.sh      post-release check: all four bundles on `latest` + hash match
+├── scripts/check-release.sh      post-release check: all five bundles on `latest` + hash match
 ├── THIRD-PARTY-NOTICES.md        third-party licences
 ├── LICENSE
 ├── docs/
@@ -228,14 +240,15 @@ Two layers: whether the **operating system** can install it (below), and whether
     ├── 01-python-runtime/        install.sh / test_python_runtime.py / README
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README
     ├── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
-    └── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README (optional)
+    ├── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README (optional)
+    └── 05-pdf-image/             install.sh / test_pdf_image.py / requirements.txt / README (optional)
 ```
 
 The repository holds scripts and documentation only — **all binaries live in [Releases](../../releases)**. To modify a script or rebuild a bundle, edit it and run the matching `packages/*/test_*.py`.
 
 ## This is not our software
 
-**Nothing in the three required bundles or the optional 04 bundle is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
+**Nothing in the three required bundles or the two optional bundles is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
 
 ### Upstream verification (each file compared against the official value)
 
@@ -263,8 +276,10 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 | `packages/02-pdf-libs/install.sh` | 39 | installs the wheels |
 | `packages/04-optional-crypto/install.sh` | 42 | installs the crypto wheels (optional bundle) |
 | `packages/04-optional-crypto/test_optional_crypto.py` | 119 | bundle 04 self-test (6 checks) |
+| `packages/05-pdf-image/install.sh` | 62 | installs the image libraries + ExifTool (optional bundle) |
+| `packages/05-pdf-image/test_pdf_image.py` | 86 | bundle 05 self-test (6 checks) |
 
-The first eight belong to the three required bundles and add up to **1,319 lines**; the last two belong to the optional 04 bundle and add up to **161 lines**; **1,480 lines** in total.
+The first eight belong to the three required bundles and add up to **1,319 lines**; the two 04 files add **161 lines**; the two 05 files add **148 lines**; **1,628 lines** in total.
 
 `scripts/PDFA_def.ps` **is a sample file shipped with Ghostscript**; we changed one line to point at an absolute ICC path. Not our work either.
 
@@ -282,7 +297,7 @@ One sentence: **someone else's engines, plus a usable shell.** The shell is labo
 
 ## Licence
 
-**MIT covers only the 1,480 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+**MIT covers only the 1,628 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 The two most common traps:
 

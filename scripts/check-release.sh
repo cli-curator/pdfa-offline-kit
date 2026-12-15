@@ -13,7 +13,7 @@ REPO="${REPO:-cli-curator/pdfa-offline-kit}"
 TAG="${1:-}"
 API="https://api.github.com/repos/${REPO}"
 RAW="https://raw.githubusercontent.com/${REPO}/main"
-PKGS=(01-python-runtime.zip 02-pdf-libs.zip 03-pdfa-engine.zip 04-optional-crypto.zip)
+PKGS=(01-python-runtime.zip 02-pdf-libs.zip 03-pdfa-engine.zip 04-optional-crypto.zip 05-pdf-image.zip)
 
 fail=0
 warn=0
@@ -167,7 +167,7 @@ done
 echo
 if [ "$fail" -ne 0 ]; then
   echo "结论：有硬错误，按上面 ✗ 逐条处理："
-  echo "  · 资产缺失/哈希不符 → gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip dist/04-optional-crypto.zip --repo ${REPO}"
+  echo "  · 资产缺失/哈希不符 → gh release upload ${tag_name} dist/01-python-runtime.zip dist/02-pdf-libs.zip dist/03-pdfa-engine.zip dist/04-optional-crypto.zip dist/05-pdf-image.zip --repo ${REPO}"
   echo "  · 文档过期 → 改 README / manifest.json 后 git push"
   exit 1
 fi

@@ -83,6 +83,8 @@ WITH_CRYPTO=1 sudo ./install.sh
 
 包里已经带了 `04-optional-crypto`（可选，默认不装），不装不影响 PDF/A 校验。
 
+**`05-pdf-image`（PDF 图片处理工具链）不在单包里**，需要时单独下 `05-pdf-image.zip`。
+
 **与分开发行的区别**：内容完全相同，只是把四个包合成一个，适合首次离线部署。
 日常升级只需替换 03 包，不必重下这 320 MB。
 EOS

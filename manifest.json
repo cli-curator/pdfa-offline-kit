@@ -1,11 +1,11 @@
 {
   "schema": "pdfa-offline-kit/1",
-  "version": "1.0.8",
-  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.8",
-  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,480 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行）。",
+  "version": "1.1.0",
+  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.1.0",
+  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 / 05 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,628 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行）。",
   "not_our_software": true,
   "original_code": {
-    "total_lines": 1480,
+    "total_lines": 1628,
     "files": [
       {
         "path": "install-all.sh",
@@ -56,6 +56,16 @@
         "path": "packages/04-optional-crypto/test_optional_crypto.py",
         "lines": 119,
         "role": "04 包自检"
+      },
+      {
+        "path": "packages/05-pdf-image/install.sh",
+        "lines": 62,
+        "role": "装图片库 + ExifTool（可选包）"
+      },
+      {
+        "path": "packages/05-pdf-image/test_pdf_image.py",
+        "lines": 86,
+        "role": "05 包自检"
       }
     ],
     "borrowed_files": [
@@ -66,7 +76,7 @@
       }
     ],
     "total_lines_required": 1319,
-    "total_lines_optional": 161
+    "total_lines_optional": 309
   },
   "provenance": [
     {
@@ -178,6 +188,25 @@
       "optional_system_deps": [
         "ghostscript (仅 PDF/A 转换需要)"
       ]
+    },
+    {
+      "order": 5,
+      "name": "05-pdf-image",
+      "file": "05-pdf-image.zip",
+      "bytes": 97990495,
+      "sha256": "31696314f1faa93f3bd260face0a7d1a3c9108ef77f137a9ebc7f7a4bce9e472",
+      "purpose": "PDF 图片处理工具链（可选）：pyvips + 预编译 libvips 8.18.8（含 MozJPEG）+ ExifTool 13.68 + 8 个源码包",
+      "installs_to": "<prefix>/py312 site-packages；<prefix>/exiftool；<prefix>/image-src",
+      "commands": [
+        "exiftool",
+        "meson",
+        "ninja",
+        "cmake"
+      ],
+      "self_test": "test_pdf_image.py",
+      "requires": [
+        "01-python-runtime"
+      ]
     }
   ],
   "entrypoints": {
@@ -192,9 +221,9 @@
     "checksums": "SHA256SUMS.txt"
   },
   "standalone": {
-    "file": "pdfa-offline-kit-standalone-1.0.8.zip",
-    "bytes": 335237227,
-    "sha256": "159001a4a6c3652d2b3ef3369b6587e1360e85da625beb19ed10c8697e57585c",
+    "file": "pdfa-offline-kit-standalone-1.1.0.zip",
+    "bytes": 335237289,
+    "sha256": "e10564b53a96540987b6bd3e3bb1f757ac8bb4845592743dc4a995cbe9d973d6",
     "purpose": "四个包合成一个，首次离线部署用；04 默认不装，升级只替换 03",
     "usage": "unzip && sudo ./install.sh [prefix]   （含 04 时加 WITH_CRYPTO=1）"
   },
