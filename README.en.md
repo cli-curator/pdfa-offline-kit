@@ -35,11 +35,11 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | # | Bundle | Contents | Size | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip toolchain | 59 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 151 MB | `d57b9088…4eb4fe` |
+| 02 | `02-pdf-libs.zip` | 26 PDF wheels (PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …) | 151 MB | `4f0734bc…38de00` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **optional**: 6 wheels (pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser) — encryption, signing, SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.7.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.0.8.zip` (320 MB): all four packages plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 

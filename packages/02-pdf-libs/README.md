@@ -1,6 +1,6 @@
 # 02 · PDF Python 库
 
-28 个预编译 wheel，离线装，覆盖 PDF 的**读、改、渲染、抽文本、查字体**。
+26 个预编译 wheel，离线装，覆盖 PDF 的**读、改、渲染、抽文本、查字体**。
 
 三件套的第二件。依赖 01 提供的 Python 3.12。
 
@@ -22,7 +22,7 @@ sudo ./install.sh              # 装到 01 的 Python 里
 ├── install.sh
 ├── requirements.txt         直接依赖（分四组标注）
 ├── test_pdf_libs.py         自检
-├── wheels/                  28 个 wheel
+├── wheels/                  26 个 wheel
 └── source/
     └── mupdf-1.28.6.tgz     MuPDF 源码（备查，PyMuPDF 已内置，无需编译）
 ```

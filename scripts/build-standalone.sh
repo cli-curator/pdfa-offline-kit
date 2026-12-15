@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 把 01 / 02 / 03 三个包合成一个自包含的单包 zip（首次离线部署用）。
+# 把 01 / 02 / 03 / 04 四个包合成一个自包含的单包 zip（首次离线部署用）。
 #
 #   bash scripts/build-standalone.sh [dist目录] [输出目录]
 #   默认 dist=./dist  out=./dist
@@ -63,7 +63,7 @@ chmod +x "$STAGE/install.sh"
 cat > "$STAGE/README.md" <<'EOS'
 # PDF/A Offline Kit · 单包版
 
-一个 zip 装完：Python 运行时 + 28 个 PDF 库 + veraPDF/qpdf 引擎。
+一个 zip 装完：Python 运行时 + 26 个 PDF 库 + veraPDF/qpdf 引擎（另带可选 04：6 个加密 / 国密库）。
 
 ```sh
 unzip pdfa-offline-kit-standalone-*.zip

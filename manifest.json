@@ -1,7 +1,7 @@
 {
   "schema": "pdfa-offline-kit/1",
-  "version": "1.0.7",
-  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.7",
+  "version": "1.0.8",
+  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.0.8",
   "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,480 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行）。",
   "not_our_software": true,
   "original_code": {
@@ -148,8 +148,8 @@
       "order": 2,
       "name": "02-pdf-libs",
       "file": "02-pdf-libs.zip",
-      "bytes": 158462458,
-      "sha256": "d57b90883b46505418f817f3ecb18cf549cfaa1dc07b52531baf87f1164eb4fe",
+      "bytes": 158462531,
+      "sha256": "4f0734bcd66ea707bdb7f420369b3f36a6de3df43ccc1fb0c39cc469e138de00",
       "purpose": "26 个 PDF 相关 Python wheel：渲染、文本抽取、结构改写、字体解析",
       "installs_to": "<prefix>/py312 site-packages",
       "commands": [],
@@ -192,9 +192,9 @@
     "checksums": "SHA256SUMS.txt"
   },
   "standalone": {
-    "file": "pdfa-offline-kit-standalone-1.0.7.zip",
-    "bytes": 335237129,
-    "sha256": "de8c019f089cbed42519c2901f855206871ead62cfec56cd304899e26723c105",
+    "file": "pdfa-offline-kit-standalone-1.0.8.zip",
+    "bytes": 335237227,
+    "sha256": "159001a4a6c3652d2b3ef3369b6587e1360e85da625beb19ed10c8697e57585c",
     "purpose": "四个包合成一个，首次离线部署用；04 默认不装，升级只替换 03",
     "usage": "unzip && sudo ./install.sh [prefix]   （含 04 时加 WITH_CRYPTO=1）"
   },

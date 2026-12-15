@@ -35,11 +35,11 @@
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
 | 01 | `01-python-runtime.zip` | CPython 3.12.16 + pip 工具链 | 59 MB | `fa156bb1…ef442` |
-| 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 151 MB | `d57b9088…4eb4fe` |
+| 02 | `02-pdf-libs.zip` | 26 个 PDF 相关 wheel（PyMuPDF / pikepdf / pypdf / pdfminer / fonttools …） | 151 MB | `4f0734bc…38de00` |
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **可选**：6 个 wheel（pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser）—— 加密、签名、国密 SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 
-> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.7.zip`（320 MB）：四个包合成一个，解压后一条 `./install.sh` 装完三个必装包（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）；分开发的 `install-all.sh` 只装 01/02/03，要用 04 请单独装。日常升级仍只需替换 03 包，不必重下这 320 MB。
+> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.0.8.zip`（320 MB）：四个包合成一个，解压后一条 `./install.sh` 装完三个必装包（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）；分开发的 `install-all.sh` 只装 01/02/03，要用 04 请单独装。日常升级仍只需替换 03 包，不必重下这 320 MB。
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
