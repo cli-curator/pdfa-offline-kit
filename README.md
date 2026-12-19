@@ -311,3 +311,8 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 - **veraPDF 是 GPLv3 / MPLv2 双许可**——可以选 MPLv2 避开 GPL 的传染性。
 
 要找"作者"，去上游；这里只有整理者。
+
+
+## 07-pdfjs-tools.zip（62.6 MB，附件待补）
+
+新增可选包说明：`07-pdfjs-tools.zip`（62.6 MB）为 pdf.js / MozJPEG 工具包。附件待补——本说明先行写入，07 包二进制随后补入 Release 附件；在附件补齐前，Release 附件仍以现有包为准，07 的 SHA256 亦随附件一并补入。
