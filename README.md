@@ -13,7 +13,7 @@
 
 > ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF 是 veraPDF 联盟的，qpdf 是 Jay Berkenbilt 的，CPython 是 Python 软件基金会的，30 个 Python 库各有作者。我们做的是**收集、核对来源、打包、写一层能用的外壳**。
 >
-> 原创部分一共 **1,628 行**（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行），逐项列在 [这不是我们写的](#这不是我们写的)。
+> 原创部分一共 **1,680 行**（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行 + 可选 06 包 52 行），逐项列在 [这不是我们写的](#这不是我们写的)。
 
 不联网、不 `apt`、不 `pip install` 从外网拉包。下载解压，跑一条 `install.sh`，就能做：
 
@@ -28,9 +28,9 @@
 
 ---
 
-## 三个必装包 + 两个可选包
+## 三个必装包 + 三个可选包
 
-按依赖顺序装。每个包都能独立自检，装完立刻知道好没好。前三个必装；`04`（加密 / 国密）和 `05`（PDF 图片工具链）是可选包，只做 PDF/A 检查与转换的话都不用装。
+按依赖顺序装。每个包都能独立自检，装完立刻知道好没好。前三个必装；`04`（加密 / 国密）、`05`（PDF 图片工具链）和 `06`（文档工具）是可选包，只做 PDF/A 检查与转换的话都不用装。
 
 | # | 包 | 内容 | 体积 | SHA256 |
 |---|---|---|---|---|
@@ -39,8 +39,9 @@
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf + `pdfa` 命令 | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **可选**：6 个 wheel（pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser）—— 加密、签名、国密 SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 | 05 | `05-pdf-image.zip` | **可选**：PDF 图片处理工具链 —— pyvips + 预编译 libvips 8.18.8（含 MozJPEG）+ ExifTool 13.68 + 8 个源码包 | 93 MB | `31696314…9e472` |
+| 06 | `06-doc-tools.zip` | **可选**：文档工具 —— Typst 0.15.1 + Pandoc 3.15 + Ghostscript 10.08.1，免系统包管理器 | 70 MB | `e6f75961…ae3c` |
 
-> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.1.0.zip`（320 MB）：01–04 四个包合成一个，解压后一条 `./install.sh` 装完三个必装包（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）；分开发的 `install-all.sh` 只装 01/02/03，要用 04 请单独装。`05` 图片工具链不在单包里，单独下。日常升级仍只需替换 03 包，不必重下这 320 MB。
+> **不想分四次下？** 还有单包版 `pdfa-offline-kit-standalone-1.2.0.zip`（320 MB）：01–04 四个包合成一个，解压后一条 `./install.sh` 装完三个必装包（`04` 默认不装，需要时加 `WITH_CRYPTO=1`）；分开发的 `install-all.sh` 只装 01/02/03，要用 04 请单独装。`05`、`06` 不在单包里，单独下。日常升级仍只需替换 03 包，不必重下这 320 MB。
 
 完整校验和见 [`manifest.json`](manifest.json)。
 
@@ -88,7 +89,7 @@ pdfa check 你的文件.pdf
 BINDIR=$HOME/bin ./install.sh $HOME/.local
 ```
 
-**唯一需要手动补的系统依赖**是 Ghostscript——校验不需要它，**转 PDF/A 需要**：
+Ghostscript 校验不需要、**转 PDF/A 需要**；装可选包 `06-doc-tools` 即带 Ghostscript 10.08.1，免系统包管理器。也可以用系统包：
 
 ```bash
 apt install -y ghostscript      # Debian / Ubuntu
@@ -131,6 +132,10 @@ pyvips 3.2.0 + 预编译 libvips 8.18.8（内含 MozJPEG）、ExifTool 13.68（�
 
 装它不影响 01/02/03/04 的任何行为。
 
+
+### 06 · 文档工具
+
+**排版、格式转换或转 PDF/A 时装；只做 PDF/A 检查可以跳过。** Typst 0.15.1 + Pandoc 3.15 + Ghostscript 10.08.1，官方二进制校验后打包，免系统包管理器、免 root（装到用户前缀）。自检实跑三件版本与转换。
 
 ### 03 · PDF/A 引擎
 
@@ -229,7 +234,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 ├── SHA256SUMS.txt                五个包（含可选 04 / 05）的校验和（sha256sum -c 可直接用）
 ├── README.md
 ├── manifest.json                 机器可读的包清单（含 sha256）
-├── scripts/check-release.sh      发版自检：latest 是否自带五个包、哈希是否与 SHA256SUMS 一致
+├── scripts/check-release.sh      发版自检：latest 是否自带六个包、哈希是否与 SHA256SUMS 一致
 ├── THIRD-PARTY-NOTICES.md        第三方组件许可
 ├── LICENSE
 ├── docs/
@@ -239,14 +244,15 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README
     ├── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
     ├── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README（可选）
-    └── 05-pdf-image/             install.sh / test_pdf_image.py / requirements.txt / README（可选）
+    ├── 05-pdf-image/             install.sh / test_pdf_image.py / requirements.txt / README（可选）
+    └── 06-doc-tools/             install.sh / test_doc_tools.py / README（可选）
 ```
 
 仓库里只有脚本和说明，**二进制都在 [Releases](../../releases)**。想改脚本、想自己打包，改完跑一遍 `packages/*/test_*.py` 就能验证。
 
 ## 这不是我们写的
 
-**三个必装包和两个可选包里没有一样自研软件。** 全部是上游项目的原样文件，我们只加了一层安装脚本和命令包装。
+**三个必装包和三个可选包里没有一样自研软件。** 全部是上游项目的原样文件，我们只加了一层安装脚本和命令包装。
 
 ### 上游文件核对（逐个比对过官方值）
 
@@ -260,7 +266,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 最后一行要特别说明：**这个 JRE 是我们自己裁的**。上游 Temurin JDK 347MB，用 `jlink` 去掉编译器、调试器、文档、源码，剩 60MB。所以它既不是"上游原样"，也不是"我们写的软件"——是**用上游工具处理上游产物**得到的派生文件。
 
-### 我们写的部分（1,628 行，就这些）
+### 我们写的部分（1,680 行，就这些）
 
 | 文件 | 行数 | 干什么 |
 |---|---|---|
@@ -276,8 +282,10 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 | `packages/04-optional-crypto/test_optional_crypto.py` | 119 | 04 包自检（6 项） |
 | `packages/05-pdf-image/install.sh` | 62 | 装图片库 + ExifTool（可选包） |
 | `packages/05-pdf-image/test_pdf_image.py` | 86 | 05 包自检（6 项） |
+| `packages/06-doc-tools/install.sh` | 34 | 装 Typst/Pandoc/Ghostscript（可选包） |
+| `packages/06-doc-tools/test_doc_tools.py` | 18 | 06 包自检 |
 
-前八项属三个必装包，合计 **1,319 行**；04 的两项 **161 行**；05 的两项 **148 行**；总计 **1,628 行**。
+前八项属三个必装包，合计 **1,319 行**；04 的两项 **161 行**；05 的两项 **148 行**；06 的两项 **52 行**；总计 **1,680 行**。
 
 另外 `scripts/PDFA_def.ps` **是 Ghostscript 发行版自带的样例文件**，我们只改了一行——把 ICC 配置的路径换成绝对路径。这不算我们的作品。
 
@@ -295,7 +303,7 @@ pdfa convert 输入.pdf 输出.pdf -f 2b  # 转换 + 自动复验
 
 ## 许可
 
-**MIT 只覆盖我们写的那 1,628 行脚本和文档。** 三个必装包和 04、05 里打包的第三方组件各有各的许可，**商用分发前必须逐项确认**，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
+**MIT 只覆盖我们写的那 1,680 行脚本和文档。** 三个必装包和 04、05、06 里打包的第三方组件各有各的许可，**商用分发前必须逐项确认**，见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
 
 最容易踩的两条：
 

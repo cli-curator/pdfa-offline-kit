@@ -57,11 +57,13 @@ The third-party components inside the three bundles keep their own licences — 
 | cryptography | 51.0.1 | Apache-2.0 / BSD-3-Clause |
 | remaining transitive dependencies | — | permissive: MIT / BSD / Apache-2.0 |
 
-## System dependency not bundled
+## Optional bundle 06 components
 
 | Component | Licence | Notes |
 |---|---|---|
-| Ghostscript | **AGPL-3.0** | Maintained by each distribution; not bundled here. `pdfa convert` depends on it — install it through your package manager |
+| Typst 0.15.1 | Apache-2.0 | Official binary, verbatim |
+| Pandoc 3.15 | GPL-2.0-or-later | Official binary, verbatim |
+| Ghostscript 10.08.1 | **AGPL-3.0** | Official snap payload re-packed, no snapd needed; system package also works |
 
 ## Things to watch
 

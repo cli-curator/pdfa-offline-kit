@@ -1,11 +1,11 @@
 {
   "schema": "pdfa-offline-kit/1",
-  "version": "1.1.0",
-  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.1.0",
-  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 / 05 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,628 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行）。",
+  "version": "1.2.0",
+  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.2.0",
+  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 / 05 / 06 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,680 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行 + 可选 06 包 52 行）。",
   "not_our_software": true,
   "original_code": {
-    "total_lines": 1628,
+    "total_lines": 1680,
     "files": [
       {
         "path": "install-all.sh",
@@ -66,6 +66,16 @@
         "path": "packages/05-pdf-image/test_pdf_image.py",
         "lines": 86,
         "role": "05 包自检"
+      },
+      {
+        "path": "packages/06-doc-tools/install.sh",
+        "lines": 34,
+        "role": "装 Typst/Pandoc/Ghostscript（可选包）"
+      },
+      {
+        "path": "packages/06-doc-tools/test_doc_tools.py",
+        "lines": 18,
+        "role": "06 包自检"
       }
     ],
     "borrowed_files": [
@@ -76,7 +86,7 @@
       }
     ],
     "total_lines_required": 1319,
-    "total_lines_optional": 309
+    "total_lines_optional": 361
   },
   "provenance": [
     {
@@ -115,6 +125,30 @@
       "file": "runtimes/jre-21-vera/",
       "verified_against": "无上游对照——由我们用 jlink 从 Temurin JDK 21 裁剪",
       "result": "derived"
+    },
+    {
+      "component": "Typst",
+      "version": "0.15.1",
+      "file": "typst-x86_64-unknown-linux-musl.tar.xz",
+      "sha256": "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c",
+      "verified_against": "official release",
+      "result": "match"
+    },
+    {
+      "component": "Pandoc",
+      "version": "3.15",
+      "file": "pandoc-3.15-linux-amd64.tar.gz",
+      "sha256": "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac",
+      "verified_against": "official release",
+      "result": "match"
+    },
+    {
+      "component": "Ghostscript",
+      "version": "10.08.1",
+      "file": "gs_10.08.1_amd64_snap.tgz",
+      "sha256": "54b2f1316127cafc02e5d474a6433831fb71efdcb2187474077c8e0f0abcf714",
+      "verified_against": "official SHA512SUMS",
+      "result": "match"
     }
   ],
   "platform": {
@@ -207,6 +241,22 @@
       "requires": [
         "01-python-runtime"
       ]
+    },
+    {
+      "order": 6,
+      "name": "06-doc-tools",
+      "file": "06-doc-tools.zip",
+      "bytes": 73750754,
+      "sha256": "e6f75961f9e02d587145ec876390d7af40d4095649a5be94ff32a8742c50ae3c",
+      "purpose": "文档工具（可选）：Typst 0.15.1 + Pandoc 3.15 + Ghostscript 10.08.1，免系统包管理器",
+      "installs_to": "<prefix>/doc-tools",
+      "commands": [
+        "typst",
+        "pandoc",
+        "gs"
+      ],
+      "self_test": "test_doc_tools.py",
+      "requires": []
     }
   ],
   "entrypoints": {
@@ -221,9 +271,9 @@
     "checksums": "SHA256SUMS.txt"
   },
   "standalone": {
-    "file": "pdfa-offline-kit-standalone-1.1.0.zip",
+    "file": "pdfa-offline-kit-standalone-1.2.0.zip",
     "bytes": 335237289,
-    "sha256": "e10564b53a96540987b6bd3e3bb1f757ac8bb4845592743dc4a995cbe9d973d6",
+    "sha256": "660cc0b4c05e64dcc5ecce0793949becdf312286d4418bba28eabee226ebaf3f",
     "purpose": "四个包合成一个，首次离线部署用；04 默认不装，升级只替换 03",
     "usage": "unzip && sudo ./install.sh [prefix]   （含 04 时加 WITH_CRYPTO=1）"
   },

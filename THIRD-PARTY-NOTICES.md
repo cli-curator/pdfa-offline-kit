@@ -57,11 +57,13 @@
 | cryptography | 51.0.1 | Apache-2.0 / BSD-3-Clause |
 | 其余传递依赖 | — | 均为 MIT / BSD / Apache-2.0 类宽松许可 |
 
-## 未打包的系统依赖
+## 可选包 06 组件
 
 | 组件 | 许可 | 说明 |
 |---|---|---|
-| Ghostscript | **AGPL-3.0** | 各发行版自行维护，本仓库不打包。PDF/A 转换功能依赖它，请通过系统包管理器安装 |
+| Typst 0.15.1 | Apache-2.0 | 官方二进制原样打包 |
+| Pandoc 3.15 | GPL-2.0-or-later | 官方二进制原样打包 |
+| Ghostscript 10.08.1 | **AGPL-3.0** | 官方 snap payload 重打包，免 snapd；也可改用系统包管理器安装 |
 
 ## 重点提醒
 

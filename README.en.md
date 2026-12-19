@@ -6,7 +6,7 @@
 
 > ⚠️ **None of the engines here are ours.** veraPDF belongs to the veraPDF Consortium, qpdf to Jay Berkenbilt, CPython to the Python Software Foundation, and the 30 Python libraries to their respective authors. What we did is **collect, verify provenance, package, and write a thin usable shell**.
 >
-> The original code is **1,628 lines** (1,319 in the three required bundles + 161 in the optional 04 bundle + 148 in the optional 05 bundle), itemised in [What we actually wrote](#what-we-actually-wrote).
+> The original code is **1,680 lines** (1,319 in the three required bundles + 161 in optional 04 + 148 in optional 05 + 52 in optional 06), itemised in [What we actually wrote](#what-we-actually-wrote).
 
 **Three required offline bundles (plus one optional) that turn a clean Linux x86_64 box into a working PDF workstation.**
 
@@ -28,7 +28,7 @@ Under the hood: **veraPDF 1.30.4** (the reference PDF/A validator) + **Ghostscri
 
 ---
 
-## Three required bundles + two optional
+## Three required bundles + three optional
 
 Install in order. Each bundle self-tests on install, so you know immediately whether it worked. The first three are required; `04` (crypto / SM2-SM4) and `05` (PDF image toolchain) are optional — skip both if you only check or convert PDF/A files.
 
@@ -39,8 +39,9 @@ Install in order. Each bundle self-tests on install, so you know immediately whe
 | 03 | `03-pdfa-engine.zip` | veraPDF 1.30.4 + trimmed JRE 21 + qpdf 12.4.3 + the `pdfa` command | 100 MB | `a17db5f6…250147` |
 | 04 | `04-optional-crypto.zip` | **optional**: 6 wheels (pynacl / zstandard / gmssl / pycryptodomex / cffi / pycparser) — encryption, signing, SM2/SM3/SM4 | 9 MB | `af213619…3c81c9` |
 | 05 | `05-pdf-image.zip` | **optional**: PDF image toolchain — pyvips + prebuilt libvips 8.18.8 (with MozJPEG) + ExifTool 13.68 + 8 source tarballs | 93 MB | `31696314…9e472` |
+| 06 | `06-doc-tools.zip` | **optional**: document tools — Typst 0.15.1 + Pandoc 3.15 + Ghostscript 10.08.1, no system package manager | 70 MB | `e6f75961…ae3c` |
 
-> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.1.0.zip` (320 MB): packages 01–04 plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. `05` is not in the standalone; download it separately. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
+> **Don't want four downloads?** There is also a standalone bundle `pdfa-offline-kit-standalone-1.2.0.zip` (320 MB): packages 01–04 plus one `./install.sh` (`04` is skipped by default; add `WITH_CRYPTO=1` to include it). The separate `install-all.sh` covers only 01/02/03 — install 04 on its own if you need it. `05` and `06` are not in the standalone; download them separately. Best for a first offline deploy — routine upgrades still only need the 03 bundle.
 
 Full checksums in [`manifest.json`](manifest.json).
 
@@ -241,14 +242,15 @@ Two layers: whether the **operating system** can install it (below), and whether
     ├── 02-pdf-libs/              install.sh / test_pdf_libs.py / requirements.txt / README
     ├── 03-pdfa-engine/           install.sh / test_pdfa_engine.py / scripts/pdfa.py / README
     ├── 04-optional-crypto/       install.sh / test_optional_crypto.py / requirements.txt / README (optional)
-    └── 05-pdf-image/             install.sh / test_pdf_image.py / requirements.txt / README (optional)
+    ├── 05-pdf-image/             install.sh / test_pdf_image.py / requirements.txt / README (optional)
+    └── 06-doc-tools/             install.sh / test_doc_tools.py / README (optional)
 ```
 
 The repository holds scripts and documentation only — **all binaries live in [Releases](../../releases)**. To modify a script or rebuild a bundle, edit it and run the matching `packages/*/test_*.py`.
 
 ## This is not our software
 
-**Nothing in the three required bundles or the two optional bundles is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
+**Nothing in the three required bundles or the three optional bundles is our own work.** Every file is an upstream artefact, verbatim; we added an installer and a command wrapper.
 
 ### Upstream verification (each file compared against the official value)
 
@@ -278,8 +280,10 @@ That last row matters: **we trimmed this JRE ourselves.** Upstream Temurin JDK i
 | `packages/04-optional-crypto/test_optional_crypto.py` | 119 | bundle 04 self-test (6 checks) |
 | `packages/05-pdf-image/install.sh` | 62 | installs the image libraries + ExifTool (optional bundle) |
 | `packages/05-pdf-image/test_pdf_image.py` | 86 | bundle 05 self-test (6 checks) |
+| `packages/06-doc-tools/install.sh` | 34 | installs Typst/Pandoc/Ghostscript (optional) |
+| `packages/06-doc-tools/test_doc_tools.py` | 18 | bundle 06 self-test |
 
-The first eight belong to the three required bundles and add up to **1,319 lines**; the two 04 files add **161 lines**; the two 05 files add **148 lines**; **1,628 lines** in total.
+The first eight belong to the three required bundles and add up to **1,319 lines**; the two 04 files add **161 lines**; the two 05 files add **148 lines**; the two 06 files add **52 lines**; **1,680 lines** in total.
 
 `scripts/PDFA_def.ps` **is a sample file shipped with Ghostscript**; we changed one line to point at an absolute ICC path. Not our work either.
 
@@ -297,7 +301,7 @@ One sentence: **someone else's engines, plus a usable shell.** The shell is labo
 
 ## Licence
 
-**MIT covers only the 1,628 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+**MIT covers only the 1,680 lines of scripts and documentation we wrote.** The third-party components inside the bundles keep their own licences — **check each one before any commercial redistribution**, see [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 The two most common traps:
 
