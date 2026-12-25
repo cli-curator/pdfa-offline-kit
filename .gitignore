@@ -1,8 +1,5 @@
+# 大体积二进制发行包随目录分发，不纳入 git 对象库以免体积翻倍
 *.zip
-*.tar.gz
-*.tar.xz
-*.whl
-*.tgz
-__pycache__/
-*.pyc
-.DS_Store
+*.pdf
+*.png
+.pdfa-offline-kit-*/

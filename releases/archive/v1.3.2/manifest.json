@@ -1,0 +1,90 @@
+{
+    "name": "pdfa-offline-kit",
+    "version": "1.3.2",
+    "status": "ready-to-publish",
+    "platform": "linux-x86_64",
+    "runtime": "go-static + libpdfium.so (无 CPython、无 Node、无 wheel)",
+    "core": [
+        "00-runtime-core",
+        "01-pdfa-engine",
+        "02-doc-data"
+    ],
+    "optional": [
+        "03-meta-tools-optional",
+        "04-image-tools-optional",
+        "05-build-tools-optional"
+    ],
+    "packages": [
+        {
+            "file": "00-runtime-core.zip",
+            "size": 20378023,
+            "sha256": "fbb2a4440db7afa0a084602d5232c31713fa493426b4a5a74f858f01258ecd68",
+            "entries": 6,
+            "comment": "pdfa-offline-kit 1.3.2 | 00-runtime-core 必装核心 1/3 | Ghostscript+7-Zip+jq | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "01-pdfa-engine.zip",
+            "size": 81370685,
+            "sha256": "1a459ad23b4fc9106311343493eff490c8995bc007569a77ea2033938ebdbecc",
+            "entries": 147,
+            "comment": "pdfa-offline-kit 1.3.2 | 01-pdfa-engine 必装核心 2/3 | veraPDF+JRE21+qpdf+pdfatool(Go/pdfium) | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "02-doc-data.zip",
+            "size": 38482330,
+            "sha256": "eb0b521a8640d672fda7958bdc33ff670a825ce802a1b1fae2608399b6601505",
+            "entries": 4,
+            "comment": "pdfa-offline-kit 1.3.2 | 02-doc-data 必装核心 3/3 | Pandoc | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "03-meta-tools-optional.zip",
+            "size": 9679100,
+            "sha256": "6e67598b70f0fa1d9117cc1c99118479f44b342e1f37840e1c1a631838a823f3",
+            "entries": 11,
+            "comment": "pdfa-offline-kit 1.3.2 | 03-meta-tools-optional 可选 1/3 | ExifTool+PDFBox（pdfa-meta 引擎） | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "04-image-tools-optional.zip",
+            "size": 69438517,
+            "sha256": "93b43ebde30c5cfc62b5b42ad91378fac89d432b7b82c3894f397e5e94f38ccc",
+            "entries": 15,
+            "comment": "pdfa-offline-kit 1.3.2 | 04-image-tools-optional 可选 2/3 | Typst+MozJPEG+oxipng | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "05-build-tools-optional.zip",
+            "size": 11166965,
+            "sha256": "c02af55da50a7f84cbdd8c996ad8e21d4e6473bc5a17cf054d66747e1ee75585",
+            "entries": 1801,
+            "comment": "pdfa-offline-kit 1.3.2 | 05-build-tools-optional 可选 3/3 | cmake+ninja | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        }
+    ],
+    "zero_ai": {
+        "policy": "不含任何模型权重与推理运行时（onnxruntime/docling/pymupdf4llm/pymupdf_layout/torch），不联网下载模型，安装后体积恒定",
+        "removed_in_1_3_1": [
+            "onnxruntime 1.32.0",
+            "pymupdf 2.2 → 1.26.7",
+            "pymupdf4llm",
+            "pymupdf_layout",
+            "docling_*",
+            "numpy/pandas/scipy/networkx 等 AI 孤儿依赖"
+        ],
+        "removed_in_1_3_2": [
+            "CPython 3.12.16 运行时（101MB）",
+            "全部 Python wheel（site-packages 约 330MB）",
+            "Node 26 + pdf.js + canvas（287MB）",
+            "pdfa.py / extract.py / metadata.py（→ Go pdfatool）",
+            "PyMuPDF / pikepdf / pypdf / cryptography / lxml / Pillow / fontTools 等全部 wheel",
+            "pyvips（libvips 的 Python 绑定）",
+            "meson（纯 Python）",
+            "MuPDF 源码（被 pdfium 取代）",
+            "exiftool 的 html/ 与 t/（964 条目 / 解压 11.2MB）"
+        ],
+        "gate": "install.sh 与各包 tests/test_light.sh 断言：包内不得出现 *.whl / *.py / *.onnx；安装前缀不得出现 py312、onnxruntime"
+    }
+}

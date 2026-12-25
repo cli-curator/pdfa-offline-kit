@@ -1,74 +1,87 @@
-# PDF/A Offline Kit · v1.3.0（00–05 离线包）
+# pdfa-offline-kit · 发布仓库
 
-**中文** · [English](README.en.md)
+Linux x86_64 全离线 PDF / 文档工具链。**零 AI、零 Python、零 Node、装完体积恒定**。
 
-**v1.3.0 把离线包重组为 00–05 共六个包（00–04 为核心包，05 为可选包），把一台干净的 Linux x86_64 变成能干活的 PDF 工作站。** 不联网、不 `apt`、不 `pip install`；从 Release 下载附件、核对 SHA256、运行一条 `install.sh` 装完，`pdfa check` 一条命令给结论。
+- 当前正式版：**v1.4.0**（`latest -> releases/v1.4.0`），按功能重切为 5 包
+- 平台底线：Linux x86_64，glibc ≥ 2.38（Ghostscript 10.08.1 要求）
+- 架构分工：Zig `pdfx` 负责 pdfium C ABI 文本提取与几何 markdown；纯 Go（CGO_ENABLED=0）`pdfatool` 负责 CLI、元数据、qpdf JSON 与 `kit` 中央管理器。`kit` 已合并进同一个二进制。
 
-![pdfa check 判 FAIL → 转 PDF/A-2b → 复验 PASS（真实输出）](docs/demo.png)
+## 从 GitHub Release 安装（推荐）
 
-> **适用平台：x86_64 的普通 Linux 发行版**（Ubuntu / Debian / RHEL / CentOS / Fedora / openSUSE，glibc ≥ 2.28，有完整的 POSIX 用户空间）。
->
-> **不适用于：安卓 / Termux、Alpine 等 musl 系统、distroless 等精简容器、ARM / arm64、macOS、Windows。**
->
-> ⚠️ **非自研。** 这里的引擎没有一个是我们写的——veraPDF、qpdf、CPython 等组件均为上游原样分发，我们只做离线打包与外壳脚本。逐项出处与许可见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)，每份许可的原文都在压缩包内的 `licenses/` 目录里。
+到 [Release v1.4.0](https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.4.0) 下载 5 个 zip、`install.sh` 与 `SHA256SUMS.txt`，放在同一目录：
 
-## v1.3.0 附件（共 9 件）
-
-下载页：[Release v1.3.0](https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.3.0)（Latest）
-
-| 文件 | 大小 | 说明 |
-| --- | --- | --- |
-| `00-runtime-core.zip` | 78.6 MB | 00 · 运行时核心（核心包） |
-| `01-pdfa-engine.zip` | 82.1 MB | 01 · PDF/A 引擎（核心包） |
-| `02-doc-data.zip` | 81.3 MB | 02 · 文档数据（核心包） |
-| `03-pdfjs-libs.zip` | 80.5 MB | 03 · PDF.js 库（核心包） |
-| `04-build-libs.zip` | 79.7 MB | 04 · 构建库（核心包） |
-| `05-extract-image-optional.zip` | 179 MB | 05 · 图片提取（可选包，按需下载） |
-| `install.sh` | 17.4 KB | 安装脚本 |
-| `manifest.json` | 2.68 KB | 附件清单 |
-| `SHA256SUMS.txt` | 674 Bytes | SHA256 校验和 |
-
-> 旧版（≤ v1.2.0）的 01–06 分包口径已由 v1.3.0 的 00–05 口径取代；旧包的编号与本版不对应，不要混用不同版本的附件。
-
-## 下载、校验与安装
-
-1. 从 [Release v1.3.0](https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.3.0) 下载核心包 `00`–`04`，以及 `install.sh`、`manifest.json`、`SHA256SUMS.txt`；需要图片提取时再下载可选包 `05`。全部放到同一目录。
-2. 安装前核对 SHA256（未下载可选包 05 时用 `--ignore-missing` 跳过缺失项）：
-
-```bash
-sha256sum -c --ignore-missing SHA256SUMS.txt
+```sh
+sha256sum -c SHA256SUMS.txt
+./install.sh "$HOME/.local/pdfa" --with-optional
+export PATH="$HOME/.local/pdfa/bin:$PATH"
 ```
 
-3. 运行安装脚本：
+> 本仓库 clone 后只含脚本与文档，zip 二进制随 Release 分发（不进 git 对象库）。
 
-```bash
-chmod +x install.sh
-./install.sh
+## 本地已带 zip 时一行安装
+
+```sh
+cd latest
+PACKAGES_DIR="$PWD" ./install.sh "$HOME/.local/pdfa" --with-optional
+export PATH="$HOME/.local/pdfa/bin:$PATH"
+```
+只需核心时去掉 `--with-optional`。`install.sh` 默认从自身所在目录读包，因此也可直接 `./install.sh <前缀>`。
+
+## 一行调用：`kit`
+
+```sh
+kit                           # 看全部能力代码
+kit report.pdf                # 直接给文件 → 速览（结构 + PDF/A 合规）
+kit check report.pdf          # 动词，等同 C1
+kit md report.pdf -o a.md     # 几何 markdown，统一 -o
+kit convert report.pdf        # 默认 -f 2b，派生 report.pdfa.pdf
+kit fix report.pdf            # 组合流程：转换 + 复验
+kit meta report.pdf           # 元数据（ExifTool）
+kit cross report.pdf          # 双后端交叉核对
+kit doctor                    # 体检：就绪 / 缺哪些可选包
+kit --json check report.pdf   # 统一 JSON 回执，供 AI 或脚本解析
+kit list --json               # 机器可读能力目录
+```
+`kit` 走子进程 IPC 白名单调用上游工具，不过 shell、无命令注入；`catalog.json` 内嵌进 `pdfatool`，`pkg`/`group` 与包分类严格一致。工具箱本身不含任何 AI 模型或推理运行时。
+
+## 包矩阵（v1.4.0，按功能划分）
+
+| 包 | 类别 | 压缩体积 | 功能定位与内容 |
+|---|---|---|---|
+| `00-pdf-core.zip` | 必装 1/2 | 91 MB | **PDF 全链路核心**：Ghostscript + `srgb.icc` + `PDFA_def.ps` + veraPDF 1.30.4 + JRE21 + qpdf + `pdfatool` + Zig `pdfx` + `libpdfium.so` + `kit` |
+| `01-doc-convert.zip` | 必装 2/2 | 53 MB | **文档转换与排版**：Pandoc 3.15 + Typst |
+| `02-meta-optional.zip` | 可选 1/3 | 12 MB | **元数据**：ExifTool 13.68 + PDFBox 3.0.8 + bundled perl |
+| `03-image-optional.zip` | 可选 2/3 | 3.2 MB | **图像优化**：MozJPEG + oxipng |
+| `04-utils-optional.zip` | 可选 3/3 | 13 MB | **通用辅助与构建**：7-Zip + jq + cmake 4.5.1 + ninja 1.13.2 |
+
+5 个 zip 合计 **172.6 MiB**；实测净安装（剔除解包暂存）核心-only **374.5 MB**、全量 **445.6 MB**。核心-only 覆盖全部 PDF/文档能力（含 Typst），只缺元数据、图像优化与通用辅助。自写代码（Zig + Go）合计 **3.7 MB**，较 v1.3.3 减少 78%。
+
+## 校验
+
+```sh
+cd latest && sha256sum -c SHA256SUMS.txt
+```
+`manifest.json` 同时给出每个包的字节数、SHA-256、条目数、必装标记与零 AI 闸门说明。
+
+## 仓库布局
+
+```
+pdfa-offline-kit-repo/
+├── README.md                  # 本文件，总入口
+├── CHANGELOG.md               # v1.0.5 → v1.4.0 演进与体积对比
+├── 发布总览.html              # 离线单页看板（版本线 / 包矩阵 / 命令速查）
+├── latest -> releases/v1.4.0  # 当前正式版指针
+├── releases/
+│   ├── v1.4.0/                # 5 zip + install.sh + manifest.json + SHA256SUMS.txt
+│   └── archive/
+│       ├── v1.3.1..v1.3.5/    # 历史发行版，仅供追溯，不建议再用
+│       └── legacy/            # 早期散装大包（v1.0.5 / 2026.12 单体包）
+├── reports/                   # 各版本变更与验证报告
+└── reference/kit-prototype/   # kit 中央管理器原型
 ```
 
-附件清单以随附的 `manifest.json` 为准。
+旧路径 `/workspace/pdfa-offline-kit-v1.3.1` ～ `v1.4.0` 均保留为指向本仓库的符号链接，既有引用不会失效。
 
-## 用法
+## 零 AI / 零 Python 底线
 
-```bash
-pdfa check 文件.pdf                 # 默认判 PDF/A-2b，输出 PASS/FAIL 结论
-pdfa check --flavour 2b 文件.pdf
-```
-
-**最常见的坑：字体未嵌入。** 字体未嵌入的 PDF 过不了任何 PDF/A 档位。`pdfa check` 判 FAIL 后请先看报告里的字体项——补齐字体嵌入再复验，不要反复改档位碰运气。
-
-## 平台要求（重要）
-
-- x86_64 架构，glibc ≥ 2.28 的普通 Linux 发行版。
-- 不支持安卓 / Termux、musl 系统（如 Alpine）、distroless 等精简容器、ARM / arm64、macOS、Windows。
-
-## 这不是我们写的
-
-veraPDF、qpdf、CPython 等引擎与运行时均为上游项目原样分发，版权归各自作者与组织所有；我们的工作是离线打包、校验与外壳脚本。完整出处、版本与许可见 [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md)。
-
-**许可提醒：** veraPDF 采用 AGPLv3 / MPLv2 双许可。将其用于商业或闭源场景前，请先评估 AGPL 的传染性义务；本仓库的打包分发不构成法律意见。
-
-## 镜像
-
-- GitHub（附件下载）：https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.3.0
-- Codeberg（代码与说明镜像）：https://codeberg.org/YUMMRED-PAN/pdfa-offline-kit
+不含 `onnxruntime`、`Docling`、`pymupdf4llm/layout`、模型权重，不联网下载缓存。`install.sh` 与各包 `tests/test_light.sh` 均设闸门：包内不得出现 `*.whl` / `*.py` / `*.onnx`，安装前缀不得出现 `py312` / `onnxruntime`。markdown 由字号与行宽的几何规则生成，不调模型、不猜表格。上游二进制保持原样（Java/Perl/Haskell/C/C++/Rust），仅自写胶水层为 Zig + Go。

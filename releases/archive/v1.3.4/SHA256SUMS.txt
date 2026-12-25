@@ -1,0 +1,6 @@
+b2b4d38f242dbd96f51db0b57a32afb108709f3be94e2b82a274bbba2b10779e  00-runtime-core.zip
+a512a02df82de144ddf82bf9d369bf8349d29e4103b58ebca7284c889a1eb838  01-pdfa-engine.zip
+834845aa23ac78cb8c89a86f3e36141feb97d7e4d9edda17b5fc8c9ad660b930  02-doc-data.zip
+bb3478154f27258b29cc1d94b6e0cab1ed2f20bb1a6400bcd76592b21bad59bb  03-meta-tools-optional.zip
+fcdf419fb6adf7b677e78f9fbdd169ddf281a10cd070e898fdcac1ed678f72fc  04-image-tools-optional.zip
+0d93fdacc9d992a4f19fc33ceca6411657cadb107eef3bc54dba65f0ae069654  05-build-tools-optional.zip

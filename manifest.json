@@ -1,287 +1,112 @@
 {
-  "schema": "pdfa-offline-kit/1",
-  "version": "1.2.0",
-  "release": "https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.2.0",
-  "disclaimer": "本仓库不包含自研软件。三个必装包与可选 04 / 05 / 06 包里的运行时、库、引擎全部是上游项目的原样文件，SHA256 已与官方发布逐个核对。原创部分仅 1,680 行安装脚本、自检脚本与 pdfa.py 胶水层（三个必装包 1,319 行 + 可选 04 包 161 行 + 可选 05 包 148 行 + 可选 06 包 52 行）。",
-  "not_our_software": true,
-  "original_code": {
-    "total_lines": 1680,
-    "files": [
-      {
-        "path": "install-all.sh",
-        "lines": 205,
-        "role": "一键安装 + 平台闸门 + sha256 校验"
-      },
-      {
-        "path": "packages/03-pdfa-engine/scripts/pdfa.py",
-        "lines": 382,
-        "role": "pdfa check/info/convert 胶水层"
-      },
-      {
-        "path": "packages/03-pdfa-engine/test_pdfa_engine.py",
-        "lines": 311,
-        "role": "03 包自检"
-      },
-      {
-        "path": "packages/02-pdf-libs/test_pdf_libs.py",
-        "lines": 151,
-        "role": "02 包自检"
-      },
-      {
-        "path": "packages/01-python-runtime/test_python_runtime.py",
-        "lines": 97,
-        "role": "01 包自检"
-      },
-      {
-        "path": "packages/03-pdfa-engine/install.sh",
-        "lines": 90,
-        "role": "装 veraPDF/JRE/qpdf"
-      },
-      {
-        "path": "packages/01-python-runtime/install.sh",
-        "lines": 44,
-        "role": "装 CPython"
-      },
-      {
-        "path": "packages/02-pdf-libs/install.sh",
-        "lines": 39,
-        "role": "装 wheel"
-      },
-      {
-        "path": "packages/04-optional-crypto/install.sh",
-        "lines": 42,
-        "role": "装加密 wheel（可选包）"
-      },
-      {
-        "path": "packages/04-optional-crypto/test_optional_crypto.py",
-        "lines": 119,
-        "role": "04 包自检"
-      },
-      {
-        "path": "packages/05-pdf-image/install.sh",
-        "lines": 62,
-        "role": "装图片库 + ExifTool（可选包）"
-      },
-      {
-        "path": "packages/05-pdf-image/test_pdf_image.py",
-        "lines": 86,
-        "role": "05 包自检"
-      },
-      {
-        "path": "packages/06-doc-tools/install.sh",
-        "lines": 34,
-        "role": "装 Typst/Pandoc/Ghostscript（可选包）"
-      },
-      {
-        "path": "packages/06-doc-tools/test_doc_tools.py",
-        "lines": 18,
-        "role": "06 包自检"
-      }
+    "name": "pdfa-offline-kit",
+    "version": "1.4.0",
+    "status": "ready-to-publish",
+    "platform": "linux-x86_64",
+    "runtime": "pure-Go static glue (CGO_ENABLED=0) + Zig pdfx (79KB) + libpdfium.so + 自带perl (无 CPython、无 Node、无 wheel); glibc >= 2.38",
+    "classification": "按功能重切：2 必装（PDF 全链路核心 / 文档转换排版）+ 3 可选（元数据 / 图像优化 / 通用辅助与构建）",
+    "core": [
+        "00-pdf-core",
+        "01-doc-convert"
     ],
-    "borrowed_files": [
-      {
-        "path": "packages/03-pdfa-engine/scripts/PDFA_def.ps",
-        "origin": "Ghostscript 发行版样例文件",
-        "change": "仅把 ICCProfile 路径改成绝对路径，其余未动"
-      }
+    "optional": [
+        "02-meta-optional",
+        "03-image-optional",
+        "04-utils-optional"
     ],
-    "total_lines_required": 1319,
-    "total_lines_optional": 361
-  },
-  "provenance": [
-    {
-      "component": "CPython",
-      "version": "3.12.16",
-      "file": "cpython-3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz",
-      "sha256": "d9f2542139c783f5a26c42fec82b6a3cb0b1a3bef3b3863e3db9e7d67b650122",
-      "verified_against": "https://github.com/astral-sh/python-build-standalone/releases/download/20261210/SHA256SUMS",
-      "result": "match"
+    "packages": [
+        {
+            "file": "00-pdf-core.zip",
+            "size": 95433455,
+            "sha256": "6db68797046818c12ea17b811923c806ea8f7d8e871e66a306f7973c1519878a",
+            "entries": 161,
+            "comment": "pdfa-offline-kit 1.4.0 | 00-pdf-core 必装核心 | PDF 全链路核心 | Ghostscript+srgb.icc+PDFA_def.ps+veraPDF+JRE21+qpdf+pdfatool(Zig/pdfium)+kit | 零AI/无Python/无wheel",
+            "required": true
+        },
+        {
+            "file": "01-doc-convert.zip",
+            "size": 55947965,
+            "sha256": "55d1515b5e95c7c447a61c7945665cfb15a872b4e9a8069fe07231ee3e432f8f",
+            "entries": 5,
+            "comment": "pdfa-offline-kit 1.4.0 | 01-doc-convert 必装核心 | 文档转换与排版 | Pandoc 3.15 + Typst | 零AI/无Python/无wheel",
+            "required": true
+        },
+        {
+            "file": "02-meta-optional.zip",
+            "size": 12509768,
+            "sha256": "9056aa6bae9464c124acb8929cc882a7da9951828ba936641391bceac12deeed",
+            "entries": 627,
+            "comment": "pdfa-offline-kit 1.4.0 | 02-meta-optional 可选包 | 元数据 | ExifTool+PDFBox+bundled perl | 零AI/无Python/无wheel",
+            "required": false
+        },
+        {
+            "file": "03-image-optional.zip",
+            "size": 3339129,
+            "sha256": "9e0e17b9396e942365e872094f99d9e8bfcb7943675a3e4a9b68a33d2bf3417a",
+            "entries": 6,
+            "comment": "pdfa-offline-kit 1.4.0 | 03-image-optional 可选包 | 图像优化 | MozJPEG+oxipng | 零AI/无Python/无wheel",
+            "required": false
+        },
+        {
+            "file": "04-utils-optional.zip",
+            "size": 13755982,
+            "sha256": "731af757f52309912b35dab6b3100c4be3ac4bd2011b3a20e1f6ab7aecdd1961",
+            "entries": 1803,
+            "comment": "pdfa-offline-kit 1.4.0 | 04-utils-optional 可选包 | 通用辅助与构建 | 7-Zip+jq+cmake+ninja | 零AI/无Python/无wheel",
+            "required": false
+        }
+    ],
+    "zero_ai": {
+        "policy": "不含任何模型权重与推理运行时（onnxruntime/docling/pymupdf4llm/pymupdf_layout/torch），不联网下载模型，安装后体积恒定",
+        "removed_in_1_3_1": [
+            "onnxruntime 1.32.0",
+            "pymupdf 2.2 → 1.26.7",
+            "pymupdf4llm",
+            "pymupdf_layout",
+            "docling_*",
+            "numpy/pandas/scipy/networkx 等 AI 孤儿依赖"
+        ],
+        "removed_in_1_3_2": [
+            "CPython 3.12.16 运行时（101MB）",
+            "全部 Python wheel（site-packages 约 330MB）",
+            "Node 26 + pdf.js + canvas（287MB）",
+            "pdfa.py / extract.py / metadata.py（→ Go pdfatool）",
+            "PyMuPDF / pikepdf / pypdf / cryptography / lxml / Pillow / fontTools 等全部 wheel",
+            "pyvips（libvips 的 Python 绑定）",
+            "meson（纯 Python）",
+            "MuPDF 源码（被 pdfium 取代）",
+            "exiftool 的 html/ 与 t/（964 条目 / 解压 11.2MB）"
+        ],
+        "fixed_in_1_3_3": [
+            "pdfa convert 缺 srgb.icc 开箱失败（01 包自带 7.6KB ICC，包装脚本尊重 ICC_PROFILE）",
+            "ExifTool 依赖系统 perl（03 包自带 9MB perl 基础运行时）",
+            "install.sh 中 ICC_PROFILE=\"\" 清空用户环境变量",
+            "kit 的 -o 语义统一与组合流程失败即停"
+        ],
+        "removed_in_1_3_3": [
+            "image-src/ 47MB（meson-only 源码，无 Python/meson 编不了）",
+            "mozjpeg-4.1.5.tar.gz 2.3MB（二进制已在包内）"
+        ],
+        "gate": "install.sh 与各包 tests/test_light.sh 断言：包内不得出现 *.whl / *.py / *.onnx；安装前缀不得出现 py312、onnxruntime",
+        "implemented_in_1_3_4": [
+            "Zig 提取核心 pdfx + 纯 Go 无 cgo 胶水 pdfatool，自写代码 16.7 MB → 3.7 MB（-78%）",
+            "kit 中央管理器合并进 pdfatool 同一二进制",
+            "107 页样本 text/markdown/json 与 1.3.3 逐字节一致"
+        ],
+        "implemented_in_1_3_5": [
+            "Zig pdfx.zig 按 Zig/Rust 严谨写法加固：精确错误集合、?T 替代哨兵、入口 assert、defer/errdefer 对称释放、显式 +%/ +| 溢出语义",
+            "新增 9 个 zig test + std.testing.allocator 零泄漏单测（Debug/ReleaseSafe 全绿）",
+            "输出与 1.3.4 逐字节一致；Zig 工具链仍不进发布包"
+        ],
+        "implemented_in_1_4_0": [
+            "按功能重切为 5 包，消除 1.3.x 分类错位：Typst 从图像包移入文档转换排版、Ghostscript+ICC+veraPDF+qpdf+pdfatool 合并为单一 PDF 核心、7z/jq 与 cmake/ninja 归入通用辅助可选包",
+            "catalog.json 中 G1 分组从「图片」纠正为「文档」，B1 从「构建」改为「通用辅助」，pkg 映射与新包一致；重编 pdfatool（内嵌 catalog）",
+            "输出与 1.3.5 逐字节一致；零 AI / 零 Python 闸门不变"
+        ]
     },
-    {
-      "component": "26 个 Python wheel",
-      "version": "见 requirements.txt",
-      "verified_against": "PyPI 官方 digest（逐个比对）",
-      "result": "26/26 match"
-    },
-    {
-      "component": "qpdf",
-      "version": "12.4.3",
-      "file": "qpdf-12.4.3-bin-linux-x86_64.zip",
-      "sha256": "03de273657212297dd27d1c7d827e30b181a96dac7f0ce8466f20b38455c1781",
-      "verified_against": "https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip",
-      "result": "match"
-    },
-    {
-      "component": "veraPDF",
-      "version": "1.30.4",
-      "file": "verapdf-installer.zip",
-      "sha256": "04415ef3f149526a3048b9889723e81320ddf013bd891bcc7f0f297f3eadcc23",
-      "verified_against": "https://software.verapdf.org/rel/verapdf-installer.zip",
-      "result": "match"
-    },
-    {
-      "component": "JRE",
-      "version": "21.0.13.1 (Temurin)",
-      "file": "runtimes/jre-21-vera/",
-      "verified_against": "无上游对照——由我们用 jlink 从 Temurin JDK 21 裁剪",
-      "result": "derived"
-    },
-    {
-      "component": "Typst",
-      "version": "0.15.1",
-      "file": "typst-x86_64-unknown-linux-musl.tar.xz",
-      "sha256": "a6d077d0a95eed5a2eba715b2dae06be954f624ccbf85758a03f389ded33118c",
-      "verified_against": "official release",
-      "result": "match"
-    },
-    {
-      "component": "Pandoc",
-      "version": "3.15",
-      "file": "pandoc-3.15-linux-amd64.tar.gz",
-      "sha256": "b1b952cf00581713d9141f571b1855bc40fc766061ea97e51bba6f48efa0ddac",
-      "verified_against": "official release",
-      "result": "match"
-    },
-    {
-      "component": "Ghostscript",
-      "version": "10.08.1",
-      "file": "gs_10.08.1_amd64_snap.tgz",
-      "sha256": "54b2f1316127cafc02e5d474a6433831fb71efdcb2187474077c8e0f0abcf714",
-      "verified_against": "official SHA512SUMS",
-      "result": "match"
+    "architecture": {
+        "zig": "pdfx: pdfium C ABI、文本提取、行合并、几何 markdown（RUNPATH=$ORIGIN/lib，工具链不进包）",
+        "go": "pdfatool: CLI、qpdf JSON、ExifTool 子进程、元数据、kit 调度（CGO_ENABLED=0，零动态第三方库）",
+        "kit": "已合并进 pdfatool 同一二进制，五个入口共用一份代码"
     }
-  ],
-  "platform": {
-    "os": "linux",
-    "arch": "x86_64",
-    "libc": "glibc >= 2.28",
-    "distros": "Ubuntu 20.04+, Debian 11+, RHEL 8+, CentOS Stream, Fedora, openSUSE",
-    "not_supported": [
-      "android",
-      "termux",
-      "musl (Alpine)",
-      "distroless/scratch",
-      "arm64",
-      "macos",
-      "windows",
-      "wsl1"
-    ]
-  },
-  "install_order": [
-    "01-python-runtime",
-    "02-pdf-libs",
-    "03-pdfa-engine"
-  ],
-  "packages": [
-    {
-      "order": 1,
-      "name": "01-python-runtime",
-      "file": "01-python-runtime.zip",
-      "bytes": 62064972,
-      "sha256": "fa156bb1061c894267cf1a5528a6efe42b29a4caa08c584ea775f015c72ef442",
-      "purpose": "独立 CPython 3.12.16 运行时，不依赖系统 Python",
-      "installs_to": "<prefix>/py312",
-      "commands": [
-        "python3.12",
-        "pip3.12"
-      ],
-      "self_test": "test_python_runtime.py",
-      "requires": []
-    },
-    {
-      "order": 2,
-      "name": "02-pdf-libs",
-      "file": "02-pdf-libs.zip",
-      "bytes": 158462531,
-      "sha256": "4f0734bcd66ea707bdb7f420369b3f36a6de3df43ccc1fb0c39cc469e138de00",
-      "purpose": "26 个 PDF 相关 Python wheel：渲染、文本抽取、结构改写、字体解析",
-      "installs_to": "<prefix>/py312 site-packages",
-      "commands": [],
-      "self_test": "test_pdf_libs.py",
-      "requires": [
-        "01-python-runtime"
-      ]
-    },
-    {
-      "order": 3,
-      "name": "03-pdfa-engine",
-      "file": "03-pdfa-engine.zip",
-      "bytes": 105315111,
-      "sha256": "a17db5f6f4aa0a7aaf070e4158a2e782e0e8c81082763e533fed5f2ff9250147",
-      "purpose": "veraPDF 1.30.4 + 裁剪 JRE 21 + qpdf 12.4.3 + pdfa 命令（PDF/A 校验与转换）",
-      "installs_to": "<prefix>/{jre21,verapdf,qpdf,pdfa}",
-      "commands": [
-        "verapdf",
-        "qpdf",
-        "pdfa"
-      ],
-      "self_test": "test_pdfa_engine.py",
-      "requires": [
-        "01-python-runtime"
-      ],
-      "optional_system_deps": [
-        "ghostscript (仅 PDF/A 转换需要)"
-      ]
-    },
-    {
-      "order": 5,
-      "name": "05-pdf-image",
-      "file": "05-pdf-image.zip",
-      "bytes": 97990495,
-      "sha256": "31696314f1faa93f3bd260face0a7d1a3c9108ef77f137a9ebc7f7a4bce9e472",
-      "purpose": "PDF 图片处理工具链（可选）：pyvips + 预编译 libvips 8.18.8（含 MozJPEG）+ ExifTool 13.68 + 8 个源码包",
-      "installs_to": "<prefix>/py312 site-packages；<prefix>/exiftool；<prefix>/image-src",
-      "commands": [
-        "exiftool",
-        "meson",
-        "ninja",
-        "cmake"
-      ],
-      "self_test": "test_pdf_image.py",
-      "requires": [
-        "01-python-runtime"
-      ]
-    },
-    {
-      "order": 6,
-      "name": "06-doc-tools",
-      "file": "06-doc-tools.zip",
-      "bytes": 73750754,
-      "sha256": "e6f75961f9e02d587145ec876390d7af40d4095649a5be94ff32a8742c50ae3c",
-      "purpose": "文档工具（可选）：Typst 0.15.1 + Pandoc 3.15 + Ghostscript 10.08.1，免系统包管理器",
-      "installs_to": "<prefix>/doc-tools",
-      "commands": [
-        "typst",
-        "pandoc",
-        "gs"
-      ],
-      "self_test": "test_doc_tools.py",
-      "requires": []
-    }
-  ],
-  "entrypoints": {
-    "check_pdfa": "pdfa check <file|dir|zip>",
-    "inspect": "pdfa info <file.pdf>",
-    "convert": "pdfa convert <in.pdf> <out.pdf> -f 2b"
-  },
-  "licenses": "见 THIRD-PARTY-NOTICES.md",
-  "entry_script": "install-all.sh",
-  "docs": {
-    "platforms": "docs/PLATFORMS.md",
-    "checksums": "SHA256SUMS.txt"
-  },
-  "standalone": {
-    "file": "pdfa-offline-kit-standalone-1.2.0.zip",
-    "bytes": 335237289,
-    "sha256": "660cc0b4c05e64dcc5ecce0793949becdf312286d4418bba28eabee226ebaf3f",
-    "purpose": "四个包合成一个，首次离线部署用；04 默认不装，升级只替换 03",
-    "usage": "unzip && sudo ./install.sh [prefix]   （含 04 时加 WITH_CRYPTO=1）"
-  },
-  "optional": {
-    "file": "04-optional-crypto.zip",
-    "bytes": 9375019,
-    "sha256": "af213619966e8a43479c2d36bdebfc3af77c1acd86c4f72707506d9f063c81c9",
-    "purpose": "可选加密与压缩库：pynacl / zstandard / gmssl（SM2/SM3/SM4）。只做 PDF/A 校验的用户不需要",
-    "usage": "unzip && sudo ./install.sh [prefix]"
-  }
 }

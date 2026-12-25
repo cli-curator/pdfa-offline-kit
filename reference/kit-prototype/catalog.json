@@ -1,0 +1,22 @@
+{
+  "version": "1.3.3",
+  "codes": [
+    {"code":"C1","alias":"check","group":"PDF/A","name":"校验合规性","pkg":"01-pdfa-engine","bin":"pdfa","args":["check"],"input":"file","desc":"veraPDF 校验 PDF/A，输出 PASS/FAIL","example":"kit check report.pdf"},
+    {"code":"C2","alias":"convert","group":"PDF/A","name":"转换为 PDF/A","pkg":"01-pdfa-engine","bin":"pdfa","args":["convert"],"input":"file","default_args":["-f","2b"],"out":"file","auto_out":".pdfa.pdf","desc":"Ghostscript 转 PDF/A，默认 2b，输出 <原名>.pdfa.pdf","example":"kit convert report.pdf [-f 3b] [-o out.pdf]"},
+    {"code":"I1","alias":"info","group":"PDF/A","name":"结构与字体信息","pkg":"01-pdfa-engine","bin":"pdfa","args":["info"],"input":"file","desc":"PDF 版本、页数、字体嵌入、XMP","example":"kit info report.pdf"},
+    {"code":"T1","alias":"text","group":"提取","name":"纯文本","pkg":"01-pdfa-engine","bin":"pdfa-extract","args":["--format","text"],"input":"file","desc":"pdfium 主后端抽取纯文本","example":"kit text report.pdf [-o out.txt]"},
+    {"code":"T2","alias":"md","group":"提取","name":"Markdown","pkg":"01-pdfa-engine","bin":"pdfa-extract","args":["--format","markdown"],"input":"file","desc":"几何规则出标题/列表/段落，零 AI","example":"kit md report.pdf [-o out.md]"},
+    {"code":"T3","alias":"json","group":"提取","name":"逐页 JSON","pkg":"01-pdfa-engine","bin":"pdfa-extract","args":["--format","json"],"input":"file","desc":"结构化输出 page_texts","example":"kit json report.pdf"},
+    {"code":"X1","alias":"cross","group":"提取","name":"双后端交叉核对","pkg":"01-pdfa-engine","bin":"pdfa-extract","args":["--backend","gopdf","--format","text"],"input":"file","desc":"纯 Go 第二实现抽取，与 text 对照查文字层问题","example":"kit cross report.pdf"},
+    {"code":"M1","alias":"meta","group":"元数据","name":"读取元数据","pkg":"03-meta-tools-optional","bin":"pdfa-meta","args":["show"],"input":"file","desc":"ExifTool 统一读 PDF/图片/音频/DOCX/EPUB","example":"kit meta report.pdf"},
+    {"code":"M2","alias":"setmeta","group":"元数据","name":"写入元数据","pkg":"03-meta-tools-optional","bin":"pdfa-meta","args":["set"],"input":"file","out":"file","out_flag":"-o","auto_out":".meta.pdf","desc":"写 --title/--author 等，默认输出到 <原名>.meta.pdf，不覆盖原稿","example":"kit setmeta report.pdf --title=新标题"},
+    {"code":"D1","alias":"doc","group":"文档","name":"Pandoc 转换","pkg":"02-doc-data","bin":"pandoc","args":[],"input":"any","desc":"docx/epub/html/markdown 互转","example":"kit doc a.docx -t markdown -o a.md"},
+    {"code":"G1","alias":"typeset","group":"图片","name":"Typst 排版","pkg":"04-image-tools-optional","bin":"typst","args":["compile"],"input":"any","desc":"typ 源文件编译为 PDF","example":"kit typeset main.typ main.pdf"},
+    {"code":"B1","alias":"cmake","group":"构建","name":"CMake 配置","pkg":"05-build-tools-optional","bin":"cmake","args":[],"input":"any","desc":"外部 CMake 项目配置","example":"kit cmake -S src -B build"}
+  ],
+  "flows": [
+    {"code":"F1","alias":"fix","name":"转合规并复验","desc":"convert（自动出 *.pdfa.pdf）+ check 复验","steps":["convert","check"]},
+    {"code":"F2","alias":"compare","name":"双后端对照","desc":"text 与 cross 各抽一遍，便于逐页核对","steps":["text","cross"]},
+    {"code":"F0","alias":"summary","name":"文件速览（默认）","desc":"info + check；直接 kit <文件> 即走这条","steps":["info","check"]}
+  ]
+}

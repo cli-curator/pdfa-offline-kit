@@ -1,0 +1,100 @@
+{
+    "name": "pdfa-offline-kit",
+    "version": "1.3.3",
+    "status": "ready-to-publish",
+    "platform": "linux-x86_64",
+    "runtime": "go-static + libpdfium.so + 自带perl (无 CPython、无 Node、无 wheel); glibc >= 2.38",
+    "core": [
+        "00-runtime-core",
+        "01-pdfa-engine",
+        "02-doc-data"
+    ],
+    "optional": [
+        "03-meta-tools-optional",
+        "04-image-tools-optional",
+        "05-build-tools-optional"
+    ],
+    "packages": [
+        {
+            "file": "00-runtime-core.zip",
+            "size": 20378030,
+            "sha256": "ce6c2ef942e8863b3ec51853f3f93d88162c929d6b447e440bce5ac827d5f515",
+            "entries": 6,
+            "comment": "pdfa-offline-kit 1.3.3 | 00-runtime-core 必装核心 1/3 | Ghostscript+7-Zip+jq | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "01-pdfa-engine.zip",
+            "size": 82426090,
+            "sha256": "cdcea8fb0ee37d3839373ca89327cbdca454f1765a789004fa1b1e4d6b6440e6",
+            "entries": 151,
+            "comment": "pdfa-offline-kit 1.3.3 | 01-pdfa-engine 必装核心 2/3 | veraPDF+JRE21+qpdf+pdfatool(Go/pdfium)+kit+srgb.icc | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "02-doc-data.zip",
+            "size": 38482329,
+            "sha256": "965a00ba5754142abfc05a327e79b3159f334bf439448665d73dd011c7fd390c",
+            "entries": 4,
+            "comment": "pdfa-offline-kit 1.3.3 | 02-doc-data 必装核心 3/3 | Pandoc | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "03-meta-tools-optional.zip",
+            "size": 12497795,
+            "sha256": "f3f2a7da3ebc6ce790e59f7984d41a7e58b607f7e088b33a4c7a3cd2b0f035e0",
+            "entries": 627,
+            "comment": "pdfa-offline-kit 1.3.3 | 03-meta-tools-optional 可选 1/3 | ExifTool+PDFBox+自带perl（pdfa-meta 引擎） | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "04-image-tools-optional.zip",
+            "size": 20805762,
+            "sha256": "5ca57feabf9f003e80af6d46488f4e56b288e09ebe0ccae490222500c3060743",
+            "entries": 7,
+            "comment": "pdfa-offline-kit 1.3.3 | 04-image-tools-optional 可选 2/3 | Typst+MozJPEG+oxipng（无死源码） | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "05-build-tools-optional.zip",
+            "size": 11166965,
+            "sha256": "5b321254129140d5352f1fe504c714e33745b98916fcc75bee95bb75e61f6f37",
+            "entries": 1801,
+            "comment": "pdfa-offline-kit 1.3.3 | 05-build-tools-optional 可选 3/3 | cmake+ninja | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        }
+    ],
+    "zero_ai": {
+        "policy": "不含任何模型权重与推理运行时（onnxruntime/docling/pymupdf4llm/pymupdf_layout/torch），不联网下载模型，安装后体积恒定",
+        "removed_in_1_3_1": [
+            "onnxruntime 1.32.0",
+            "pymupdf 2.2 → 1.26.7",
+            "pymupdf4llm",
+            "pymupdf_layout",
+            "docling_*",
+            "numpy/pandas/scipy/networkx 等 AI 孤儿依赖"
+        ],
+        "removed_in_1_3_2": [
+            "CPython 3.12.16 运行时（101MB）",
+            "全部 Python wheel（site-packages 约 330MB）",
+            "Node 26 + pdf.js + canvas（287MB）",
+            "pdfa.py / extract.py / metadata.py（→ Go pdfatool）",
+            "PyMuPDF / pikepdf / pypdf / cryptography / lxml / Pillow / fontTools 等全部 wheel",
+            "pyvips（libvips 的 Python 绑定）",
+            "meson（纯 Python）",
+            "MuPDF 源码（被 pdfium 取代）",
+            "exiftool 的 html/ 与 t/（964 条目 / 解压 11.2MB）"
+        ],
+        "fixed_in_1_3_3": [
+            "pdfa convert 缺 srgb.icc 开箱失败（01 包自带 7.6KB ICC，包装脚本尊重 ICC_PROFILE）",
+            "ExifTool 依赖系统 perl（03 包自带 9MB perl 基础运行时）",
+            "install.sh 中 ICC_PROFILE=\"\" 清空用户环境变量",
+            "kit 的 -o 语义统一与组合流程失败即停"
+        ],
+        "removed_in_1_3_3": [
+            "image-src/ 47MB（meson-only 源码，无 Python/meson 编不了）",
+            "mozjpeg-4.1.5.tar.gz 2.3MB（二进制已在包内）"
+        ],
+        "gate": "install.sh 与各包 tests/test_light.sh 断言：包内不得出现 *.whl / *.py / *.onnx；安装前缀不得出现 py312、onnxruntime"
+    }
+}

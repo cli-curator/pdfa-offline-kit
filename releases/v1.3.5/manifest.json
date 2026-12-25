@@ -1,0 +1,115 @@
+{
+    "name": "pdfa-offline-kit",
+    "version": "1.3.5",
+    "status": "ready-to-publish",
+    "platform": "linux-x86_64",
+    "runtime": "pure-Go static glue (CGO_ENABLED=0) + Zig pdfx (79KB) + libpdfium.so + 自带perl (无 CPython、无 Node、无 wheel); glibc >= 2.38",
+    "core": [
+        "00-runtime-core",
+        "01-pdfa-engine",
+        "02-doc-data"
+    ],
+    "optional": [
+        "03-meta-tools-optional",
+        "04-image-tools-optional",
+        "05-build-tools-optional"
+    ],
+    "packages": [
+        {
+            "file": "00-runtime-core.zip",
+            "size": 20374419,
+            "sha256": "b4091a1b0e34b90bcf142e44693812110d2d0be6ec07cb26f9c88261803be4a9",
+            "entries": 6,
+            "comment": "pdfa-offline-kit 1.3.5 | 00-runtime-core 必装核心 1/3 | Ghostscript+7-Zip+jq | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "01-pdfa-engine.zip",
+            "size": 77629915,
+            "sha256": "7b1680987f13f31819dae73707014a806281974fb3719a45c7c9a2410eb1d365",
+            "entries": 159,
+            "comment": "pdfa-offline-kit 1.3.5 | 01-pdfa-engine 必装核心 2/3 | veraPDF+JRE21+qpdf+pdfatool(纯Go)+pdfx(Zig/pdfium)+kit(已合并)+srgb.icc | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "02-doc-data.zip",
+            "size": 38482498,
+            "sha256": "a4e13eab3f7d916cd1146b33396690d60eb8b705fb4123d0b4ec5a6dad8c95d5",
+            "entries": 4,
+            "comment": "pdfa-offline-kit 1.3.5 | 02-doc-data 必装核心 3/3 | Pandoc | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": true
+        },
+        {
+            "file": "03-meta-tools-optional.zip",
+            "size": 12518370,
+            "sha256": "752d9fac171dea76ea88d63322187947389d3c1bf899d39f15fec28fcc2a66db",
+            "entries": 627,
+            "comment": "pdfa-offline-kit 1.3.5 | 03-meta-tools-optional 可选 1/3 | ExifTool+PDFBox+自带perl（pdfa-meta 引擎） | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "04-image-tools-optional.zip",
+            "size": 20806124,
+            "sha256": "b2d1729c4d3c1ca57b7ab4a82bcc85a45dc02e20ade1f7b4d88a7b8634a69801",
+            "entries": 7,
+            "comment": "pdfa-offline-kit 1.3.5 | 04-image-tools-optional 可选 2/3 | Typst+MozJPEG+oxipng（无死源码） | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        },
+        {
+            "file": "05-build-tools-optional.zip",
+            "size": 11207920,
+            "sha256": "cf57d5a8afd77ec575f254856f6360baf3ff516c1f7e556bc59b5f31c6024168",
+            "entries": 1801,
+            "comment": "pdfa-offline-kit 1.3.5 | 05-build-tools-optional 可选 3/3 | cmake+ninja | 零AI/无Python/无wheel | 包内先看 用前必看.md",
+            "required": false
+        }
+    ],
+    "zero_ai": {
+        "policy": "不含任何模型权重与推理运行时（onnxruntime/docling/pymupdf4llm/pymupdf_layout/torch），不联网下载模型，安装后体积恒定",
+        "removed_in_1_3_1": [
+            "onnxruntime 1.32.0",
+            "pymupdf 2.2 → 1.26.7",
+            "pymupdf4llm",
+            "pymupdf_layout",
+            "docling_*",
+            "numpy/pandas/scipy/networkx 等 AI 孤儿依赖"
+        ],
+        "removed_in_1_3_2": [
+            "CPython 3.12.16 运行时（101MB）",
+            "全部 Python wheel（site-packages 约 330MB）",
+            "Node 26 + pdf.js + canvas（287MB）",
+            "pdfa.py / extract.py / metadata.py（→ Go pdfatool）",
+            "PyMuPDF / pikepdf / pypdf / cryptography / lxml / Pillow / fontTools 等全部 wheel",
+            "pyvips（libvips 的 Python 绑定）",
+            "meson（纯 Python）",
+            "MuPDF 源码（被 pdfium 取代）",
+            "exiftool 的 html/ 与 t/（964 条目 / 解压 11.2MB）"
+        ],
+        "fixed_in_1_3_3": [
+            "pdfa convert 缺 srgb.icc 开箱失败（01 包自带 7.6KB ICC，包装脚本尊重 ICC_PROFILE）",
+            "ExifTool 依赖系统 perl（03 包自带 9MB perl 基础运行时）",
+            "install.sh 中 ICC_PROFILE=\"\" 清空用户环境变量",
+            "kit 的 -o 语义统一与组合流程失败即停"
+        ],
+        "removed_in_1_3_3": [
+            "image-src/ 47MB（meson-only 源码，无 Python/meson 编不了）",
+            "mozjpeg-4.1.5.tar.gz 2.3MB（二进制已在包内）"
+        ],
+        "gate": "install.sh 与各包 tests/test_light.sh 断言：包内不得出现 *.whl / *.py / *.onnx；安装前缀不得出现 py312、onnxruntime",
+        "implemented_in_1_3_4": [
+            "Zig 提取核心 pdfx + 纯 Go 无 cgo 胶水 pdfatool，自写代码 16.7 MB → 3.7 MB（-78%）",
+            "kit 中央管理器合并进 pdfatool 同一二进制",
+            "107 页样本 text/markdown/json 与 1.3.3 逐字节一致"
+        ],
+        "implemented_in_1_3_5": [
+            "Zig pdfx.zig 按 Zig/Rust 严谨写法加固：精确错误集合、?T 替代哨兵、入口 assert、defer/errdefer 对称释放、显式 +%/ +| 溢出语义",
+            "新增 9 个 zig test + std.testing.allocator 零泄漏单测（Debug/ReleaseSafe 全绿）",
+            "输出与 1.3.4 逐字节一致；Zig 工具链仍不进发布包"
+        ]
+    },
+    "architecture": {
+        "zig": "pdfx: pdfium C ABI、文本提取、行合并、几何 markdown（RUNPATH=$ORIGIN/lib，工具链不进包）",
+        "go": "pdfatool: CLI、qpdf JSON、ExifTool 子进程、元数据、kit 调度（CGO_ENABLED=0，零动态第三方库）",
+        "kit": "已合并进 pdfatool 同一二进制，五个入口共用一份代码"
+    }
+}
