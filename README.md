@@ -3,22 +3,11 @@
 Linux x86_64 全离线 PDF / 文档工具链。**零 AI、零 Python、零 Node、装完体积恒定**。
 
 - 当前正式版：**v1.4.0**（`latest -> releases/v1.4.0`），按功能重切为 5 包
+- 远端发行：[github.com/cli-curator/pdfa-offline-kit](https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.4.0)
 - 平台底线：Linux x86_64，glibc ≥ 2.38（Ghostscript 10.08.1 要求）
 - 架构分工：Zig `pdfx` 负责 pdfium C ABI 文本提取与几何 markdown；纯 Go（CGO_ENABLED=0）`pdfatool` 负责 CLI、元数据、qpdf JSON 与 `kit` 中央管理器。`kit` 已合并进同一个二进制。
 
-## 从 GitHub Release 安装（推荐）
-
-到 [Release v1.4.0](https://github.com/cli-curator/pdfa-offline-kit/releases/tag/v1.4.0) 下载 5 个 zip、`install.sh` 与 `SHA256SUMS.txt`，放在同一目录：
-
-```sh
-sha256sum -c SHA256SUMS.txt
-./install.sh "$HOME/.local/pdfa" --with-optional
-export PATH="$HOME/.local/pdfa/bin:$PATH"
-```
-
-> 本仓库 clone 后只含脚本与文档，zip 二进制随 Release 分发（不进 git 对象库）。
-
-## 本地已带 zip 时一行安装
+## 一行安装
 
 ```sh
 cd latest
