@@ -27,6 +27,17 @@
 # ============================================================
 set -eu
 
+# Info-ZIP unzip 在 C/POSIX locale 下会把 UTF-8 条目名转义成 #Uxxxx 字面文件名；
+# 解包前优先切到 UTF-8 locale，保证「用前必看.md」等中文名按原名落地。
+if command -v locale >/dev/null 2>&1; then
+  for _loc in C.UTF-8 C.utf8 en_US.UTF-8 UTF-8; do
+    if locale -a 2>/dev/null | grep -qix "$_loc"; then
+      LC_ALL="$_loc"; export LC_ALL
+      break
+    fi
+  done
+fi
+
 VERSION="1.4.0"
 CORE_PACKAGES="00-pdf-core 01-doc-convert"
 OPTIONAL_PACKAGES="02-meta-optional 03-image-optional 04-utils-optional"
@@ -106,6 +117,12 @@ mkdir -p "$PREFIX" "$BINDIR" 2>/dev/null || die "写不了 $PREFIX 或 $BINDIR�
 [ -w "$PREFIX" ] && [ -w "$BINDIR" ] || die "写不了 $PREFIX 或 $BINDIR：换用户前缀（如 ./install.sh \$HOME/.local）或用 sudo"
 
 # ---- 按序解包到暂存区（保留 用前必看/tests 供自检与查阅）----
+# 兜底：宿主已用非 UTF-8 解包器产出 #Uxxxx 字面名时，还原为 UTF-8 原名
+restore_escaped_readme() {
+  _p="$1"; _esc="#U7528#U524d#U5fc5#U770b.md"
+  [ -f "$_p/$_esc" ] && mv -f "$_p/$_esc" "$_p/用前必看.md"
+  return 0
+}
 STAGE="$PREFIX/.pdfa-offline-kit-$VERSION"
 case "$STAGE" in */.pdfa-offline-kit-*) ;; *) die "暂存路径异常: $STAGE" ;; esac
 rm -rf "$STAGE"; mkdir -p "$STAGE/packages"
@@ -118,6 +135,7 @@ for p in $SELECTED; do
   else
     die "缺包: $p（必装核心 00–01 一个不能少；可选包用 --with-optional 时也必须在场）"
   fi
+  restore_escaped_readme "$STAGE/packages/$p"
   [ -f "$STAGE/packages/$p/用前必看.md" ] || warn "$p 缺 用前必看.md，包结构可能不对"
 done
 SRC="$STAGE/packages"

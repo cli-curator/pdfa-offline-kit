@@ -48,9 +48,9 @@ kit list --json               # 机器可读能力目录
 ## 校验
 
 ```sh
-cd latest && sha256sum -c SHA256SUMS.txt
+cd latest && sha256sum -c SHA256SUMS.txt && ./check-packages.sh
 ```
-`manifest.json` 同时给出每个包的字节数、SHA-256、条目数、必装标记与零 AI 闸门说明。
+`check-packages.sh` 额外核对五包的 `用前必看.md` 原名与 UTF-8 条目名（避免非 UTF-8 locale 下 `unzip` 把中文名写成 `#Uxxxx`）；`install.sh` 已自动切换 UTF-8 locale 并兜底还原。`manifest.json` 同时给出每个包的字节数、SHA-256、条目数、必装标记与零 AI 闸门说明。
 
 ## 仓库布局
 

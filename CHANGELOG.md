@@ -26,6 +26,8 @@
 
 同步重编内嵌 `catalog.json` 的 `pdfatool`（1.4.0），重写 `install.sh`、五包自检与 `用前必看.md`。两套全新安装全绿，与 v1.3.5 的 107 页 `text`/`markdown`/`json`/`gopdf` 及主要命令输出**逐字节一致**（仅 `kit doctor` 按新包名显示，属预期差异）。
 
+**v1.4.0 后续修正（不升版本、五包 SHA256 不变）**：`install.sh` 在非 UTF-8 locale 下会被 Info-ZIP `unzip` 把 `用前必看.md` 解成 `#Uxxxx` 字面名并误报缺文件，现改为安装前自动切 UTF-8 locale + `#Uxxxx` 兜底还原；新增 `check-packages.sh` 发布自检。详见 [用前必看文件名编码问题-修复说明.md](reports/用前必看文件名编码问题-修复说明.md)。
+
 ## v1.3.5
 
 按 Zig/Rust 严谨写法加固 `pdfx.zig`：精确错误集合 `PdfxError`（含 `OutOfMemory`）、`?T` 替代 `-1`/`0`/`bool` 哨兵、`Format` 枚举 + 穷尽 `switch`、8 处入口 `assert`、`defer`/`errdefer` 对称释放、显式 `+%`/`+|` 溢出语义。新增 9 个伴生 `zig test` + `std.testing.allocator` 零泄漏单测（Debug / ReleaseSafe 全绿），单测实际抓到并修掉 2 处隐性泄漏与 1 处冗余临时分配。`pdfx` 80,656 B；与 v1.3.4 的 107 页 `text`/`markdown`/`json`/`gopdf` 及 `kit` 输出**逐字节一致**。Zig 工具链仍不进发布包。
