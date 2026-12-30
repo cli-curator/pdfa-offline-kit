@@ -4,7 +4,7 @@
 #
 #  按功能重切后的包序（2 必装 + 3 可选）:
 #    00-pdf-core          必装 1/2  PDF 全链路核心：Ghostscript + srgb.icc + PDFA_def.ps
-#                                   + veraPDF 1.30.4 + JRE21 + qpdf 12.4.3
+#                                   + veraPDF 1.30.4 + JRE21 + qpdf 12.4.4
 #                                   + pdfatool（纯 Go）+ pdfx（Zig/pdfium）+ kit
 #    01-doc-convert       必装 2/2  文档转换与排版：Pandoc 3.15 + Typst
 #    02-meta-optional     可选 1/3  元数据：ExifTool 13.68 + PDFBox 3.0.8 + bundled perl
