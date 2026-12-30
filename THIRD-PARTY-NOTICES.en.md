@@ -10,7 +10,7 @@
 |---|---|---|---|
 | CPython | 3.12.16 | python-build-standalone `20261210/SHA256SUMS` | ✅ match |
 | 26 wheels | see `requirements.txt` | official PyPI digest, one by one | ✅ 26/26 match |
-| qpdf | 12.4.3 | same-named asset on GitHub `qpdf/qpdf` v12.4.3 | ✅ match |
+| qpdf | 12.4.4 | same-named asset on GitHub `qpdf/qpdf` v12.4.4 | ✅ match |
 | veraPDF | 1.30.4 | `software.verapdf.org/rel/verapdf-installer.zip` | ✅ match |
 | **JRE** | 21.0.13.1 | **trimmed by us with `jlink` from Temurin JDK 21** | ⚠️ derived |
 
@@ -34,7 +34,7 @@ The third-party components inside the three bundles keep their own licences — 
 | Component | Version | Licence | Notes |
 |---|---|---|---|
 | **veraPDF** | 1.30.4 | **GPLv3 / MPLv2 dual** | Pick one. GPLv3 requires offering corresponding source on distribution |
-| **qpdf** | 12.4.3 | Apache-2.0 | Keep the NOTICE and licence text |
+| **qpdf** | 12.4.4 | Apache-2.0 | Keep the NOTICE and licence text |
 | MuPDF (source) | 1.28.6 | AGPL-3.0 | Source kept for reference only, not compiled into any bundle |
 
 ## Python libraries
@@ -85,7 +85,7 @@ curl -fsSL https://github.com/astral-sh/python-build-standalone/releases/downloa
   | grep '3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz'
 
 # qpdf
-curl -fsSL -o /tmp/q.zip https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip
+curl -fsSL -o /tmp/q.zip https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-bin-linux-x86_64.zip
 sha256sum /tmp/q.zip
 
 # veraPDF
