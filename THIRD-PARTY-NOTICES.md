@@ -10,7 +10,7 @@
 |---|---|---|---|
 | CPython | 3.12.16 | python-build-standalone `20261210/SHA256SUMS` | ✅ 一致 |
 | 26 个 wheel | 见 `requirements.txt` | PyPI 官方 digest 逐个比对 | ✅ 26/26 一致 |
-| qpdf | 12.4.3 | GitHub `qpdf/qpdf` v12.4.3 同名资产 | ✅ 一致 |
+| qpdf | 12.4.4 | GitHub `qpdf/qpdf` v12.4.4 同名资产 | ✅ 一致 |
 | veraPDF | 1.30.4 | `software.verapdf.org/rel/verapdf-installer.zip` | ✅ 一致 |
 | **JRE** | 21.0.13.1 | **我们用 `jlink` 从 Temurin JDK 21 裁剪** | ⚠️ 派生物 |
 
@@ -34,7 +34,7 @@
 | 组件 | 版本 | 许可 | 说明 |
 |---|---|---|---|
 | **veraPDF** | 1.30.4 | **GPLv3 / MPLv2 双许可** | 可选择其一遵守。GPLv3 要求分发时提供对应源码 |
-| **qpdf** | 12.4.3 | Apache-2.0 | 需保留 NOTICE 与许可文本 |
+| **qpdf** | 12.4.4 | Apache-2.0 | 需保留 NOTICE 与许可文本 |
 | MuPDF（源码） | 1.28.6 | AGPL-3.0 | 仅源码备查，未编译进任何包 |
 
 ## Python 库
@@ -85,7 +85,7 @@ curl -fsSL https://github.com/astral-sh/python-build-standalone/releases/downloa
   | grep '3.12.16+20261210-x86_64-unknown-linux-gnu-install_only.tar.gz'
 
 # qpdf
-curl -fsSL -o /tmp/q.zip https://github.com/qpdf/qpdf/releases/download/v12.4.3/qpdf-12.4.3-bin-linux-x86_64.zip
+curl -fsSL -o /tmp/q.zip https://github.com/qpdf/qpdf/releases/download/v12.4.4/qpdf-12.4.4-bin-linux-x86_64.zip
 sha256sum /tmp/q.zip
 
 # veraPDF
